@@ -15,14 +15,14 @@
 <meta name="twitter:image" content="https://storage.googleapis.com/digidr/digidr_og_image.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icons/7.2.3/css/flag-icons.min.css">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
   body{
-    font-family:'DM Sans',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     font-size:16px;
     color:#1E293B;
     min-height:100vh;
@@ -3019,6 +3019,7 @@
 .ob .form-group.required .placeholder-text::after { content: "*"; margin-left: 3px; color: #DC2626; font-weight: 700; }
 /* Text boxes: a placeholder can't be two colours, so the hint is drawn over the box. */
 .ob .req-ph { display: none; position: absolute; transform: translateY(-50%); pointer-events: none; white-space: nowrap; color: #475569; }
+.ob .req-ph span { display: inline-block; max-width: calc(100% - 0.8em); overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .ob .req-ph b { margin-left: 3px; color: #DC2626; }
 .ob .form-group.required .form-input::placeholder { color: transparent; }
 .ob .form-group.required .form-input:placeholder-shown ~ .req-ph { display: block; }
@@ -3664,7 +3665,7 @@
   <div class="view" id="view-report">
     <h2 class="section-title"><i class="fa-solid fa-file-lines"></i> WEEKLY REPORT</h2>
     <h3 class="big">Weekly BD Fellowship Report</h3>
-    <p class="page-sub">The numbers and your call-log entries fill in by themselves. Add your notes, email the report to info@digidr.app, then tell the DigiDr fellows' group.</p>
+    <p class="page-sub">The numbers and your call-log entries fill in by themselves. Add your notes for the week.</p>
 
     <div class="card">
       <div class="week-nav">
@@ -3701,6 +3702,7 @@
       <textarea id="rp_plan" oninput="saveReportDraft()"></textarea>
     </div>
 
+<!-- SEND section hidden for now
     <div class="card">
       <h2 class="section-title"><i class="fa-solid fa-paper-plane"></i> SEND</h2>
       <div class="page-actions">
@@ -3711,6 +3713,7 @@
       <div class="sub-head">Preview</div>
       <pre class="report-preview" id="rpPreview"></pre>
     </div>
+    -->
   </div>
 
   <!-- SHEET LOG -->
@@ -5054,7 +5057,7 @@ function placeRequiredHint(input) {
     hint = document.createElement('span');
     hint.className = 'req-ph';
     hint.setAttribute('aria-hidden', 'true');
-    hint.textContent = input.placeholder.replace(/\s*\*$/, '');
+    hint.appendChild(document.createElement('span')).textContent = input.placeholder.replace(/\s*\*$/, '');
     hint.appendChild(document.createElement('b')).textContent = '*';
     input.parentNode.appendChild(hint);
   }
@@ -5062,6 +5065,9 @@ function placeRequiredHint(input) {
   hint.style.left = (input.offsetLeft + parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth)) + 'px';
   hint.style.top = (input.offsetTop + input.offsetHeight / 2) + 'px';
   hint.style.fontSize = style.fontSize;
+  // never wider than the box itself: long words shorten with "…", the star stays
+  // (the right edge follows the box, so this holds whatever its width)
+  hint.style.right = (input.parentNode.clientWidth - input.offsetLeft - input.offsetWidth + parseFloat(style.paddingRight) + parseFloat(style.borderRightWidth)) + 'px';
 }
 
 function placeRequiredHints() {
@@ -9018,7 +9024,8 @@ function saveReportDraft(){
   const draft = {weekNo: document.getElementById('rp_week').value};
   REPORT_FIELDS.forEach(id => draft[id] = document.getElementById(id).value);
   lsSet(reportKey(), draft);
-  document.getElementById('rpPreview').textContent = buildReport().body;
+  const preview = document.getElementById('rpPreview'); // the Send section may be hidden
+  if(preview) preview.textContent = buildReport().body;
 }
 function moveReportWeek(dir){
   const next = addDays(reportWeek, dir * 7);
@@ -9092,7 +9099,8 @@ function renderReport(){
   document.getElementById('rpWins').innerHTML = list('wins');
   document.getElementById('rpObjections').innerHTML = list('objections');
   document.getElementById('rpInsights').innerHTML = list('insights');
-  document.getElementById('rpPreview').textContent = buildReport().body;
+  const preview = document.getElementById('rpPreview'); // the Send section may be hidden
+  if(preview) preview.textContent = buildReport().body;
 }
 
 function reportReady(){
