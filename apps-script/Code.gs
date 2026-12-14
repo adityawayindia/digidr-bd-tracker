@@ -6,6 +6,8 @@
  *   Calls     one row per logged call
  *   Plan      notes for a given day's plan
  *   Pitch     key/value content for the "About DigiDr" screen
+ *   Onboarding one row per submitted doctor onboarding form (photos go to Drive)
+ *   Objections / Wins / Insights  learnings a BD records with a call
  *   Activity  append-only audit log of every change (shown in "Sheet Log")
  *   Users     who may sign in: email, name, phone, active (Y/N), password (plain text,
  *             visible to the sheet admin). Change the password cell to reset it.
@@ -20,12 +22,22 @@ const TZ = 'Asia/Kolkata';
 
 const SCHEMA = {
   Doctors:  ['id', 'name', 'email', 'mobile', 'dept', 'status', 'followup', 'remarks',
-             'addedBy', 'addedByEmail', 'addedOn', 'updatedBy', 'updatedAt'],
+             'addedBy', 'addedByEmail', 'addedOn', 'updatedBy', 'updatedAt',
+             'interestedOn', 'formOn', 'onboardedOn'],
   Calls:    ['id', 'date', 'time', 'docId', 'docName', 'dept', 'outcome', 'notes', 'next',
-             'by', 'byEmail', 'byPhone'],
+             'by', 'byEmail', 'byPhone', 'meaningful'],
   Plan:     ['id', 'forDate', 'text', 'by', 'createdAt'],
   Pitch:    ['key', 'value', 'updatedBy', 'updatedAt'],
   Activity: ['timestamp', 'by', 'action', 'details'],
+  Onboarding: ['id', 'submittedAt', 'by', 'byEmail', 'doctorId', 'name', 'email', 'phone',
+             'specialty', 'subSpecialty', 'gender', 'registrationCouncil', 'stateCouncil',
+             'regdNo', 'registrationYear', 'yearsExperience', 'qualifications', 'fellowships',
+             'medicalInstitute', 'clinics', 'about', 'termsAccepted', 'photoUrl'],
+  Objections: ['id', 'date', 'by', 'byEmail', 'callId', 'docId', 'docName',
+             'objection', 'reason', 'howAddressed', 'resolved', 'supportNeeded'],
+  Wins:     ['id', 'date', 'by', 'byEmail', 'callId', 'docId', 'docName',
+             'approach', 'interest', 'usp', 'helped', 'tip'],
+  Insights: ['id', 'date', 'by', 'byEmail', 'callId', 'docId', 'docName', 'type', 'note'],
   Users:    ['email', 'name', 'phone', 'active', 'password'],
   Sessions: ['token', 'email', 'expires']
 };
@@ -34,14 +46,70 @@ const SESSION_DAYS = 7;
 const MAX_FAILS = 5;          // wrong passwords before the email is locked...
 const LOCK_SECONDS = 15 * 60; // ...for this long
 
+const PHOTO_FOLDER = 'DigiDr onboarding photos';
+const MAX_CELL = 45000; // Sheets allows 50,000 characters in a cell
+
+// Doctor statuses. Only DigiDr marks a doctor Onboarded, by editing the Doctors tab;
+// onEdit() then records the date. A BD can never set it from the app.
+const STATUSES = ['New', 'Contacted', 'Interested', 'Form submitted', 'Onboarded', 'Not Interested'];
+const LEARNING_FIELDS = {
+  Objections: ['objection', 'reason', 'howAddressed', 'resolved', 'supportNeeded'],
+  Wins: ['approach', 'interest', 'usp', 'helped', 'tip'],
+  Insights: ['type', 'note']
+};
+
 const PITCH_KEYS = ['what', 'why', 'steps', 'time', 'script'];
 const AUDIT_FIELDS = ['updatedBy', 'updatedAt'];
 
 // ---------- one-time setup (run from the Apps Script editor) ----------
 function setup() {
   Object.keys(SCHEMA).forEach(getSheet_);
+  photoFolder_(); // asks for the Drive permission now, not on the first upload
   const n = importFormResponses_();
   Logger.log('Setup done. Imported ' + n + ' row(s) from Google Form responses.');
+}
+
+// Updating an existing setup: run this once after pasting a new version. It adds any
+// new tabs and columns, approves Drive access and adds the status dropdown.
+// Unlike setup, it does not import Google Form responses again.
+function setupOnboarding() {
+  Object.keys(SCHEMA).forEach(getSheet_);
+  photoFolder_();
+  const sh = getSheet_('Doctors');
+  const col = SCHEMA.Doctors.indexOf('status') + 1;
+  sh.getRange(2, col, sh.getMaxRows() - 1, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(false).build());
+}
+
+// Runs by itself when someone edits the Sheet by hand (not when the app writes).
+// When DigiDr sets a doctor's status, record the stage dates the weekly report counts.
+function onEdit(e) {
+  if (!e || !e.range) return;
+  const sh = e.range.getSheet();
+  if (sh.getName() !== 'Doctors') return;
+  const h = SCHEMA.Doctors;
+  const col = h.indexOf('status') + 1;
+  const r = e.range;
+  if (col < r.getColumn() || col > r.getLastColumn()) return;
+  const first = Math.max(2, r.getRow());
+  const last = r.getLastRow();
+  if (last < first) return;
+  const rows = sh.getRange(first, 1, last - first + 1, h.length).getValues();
+  rows.forEach((v, i) => {
+    const cur = {};
+    h.forEach((k, j) => { cur[k] = cell_(v[j]); });
+    const set = stageDates_(cur.status, cur);
+    if (cur.status === 'Onboarded' && !cur.onboardedOn) set.onboardedOn = today_();
+    if (!Object.keys(set).length) return;
+    set.updatedBy = 'DigiDr (Sheet)';
+    set.updatedAt = nowStr_();
+    Object.keys(set).forEach(k => {
+      sh.getRange(first + i, h.indexOf(k) + 1).setNumberFormat('@').setValue(set[k]);
+    });
+    if (set.onboardedOn && cur.addedBy) {
+      log_(cur.addedBy, 'Onboarding confirmed', cur.name + ' was marked Onboarded by DigiDr');
+    }
+  });
 }
 
 // ---------- web app entry points ----------
@@ -84,7 +152,9 @@ function doPost(e) {
     if (req.action === 'logout') return json_({ ok: true, result: logout_(req.token) });
     return json_({ ok: true, result: handle_(req.action, req.data || {}, user) });
   } catch (err) {
-    return json_({ ok: false, error: String(err && err.message || err) });
+    // Only our own refusals are final. Anything else (Google service errors, timeouts)
+    // is marked retry so the app keeps the change instead of discarding it.
+    return json_({ ok: false, retry: !(err && err.rejected), error: String(err && err.message || err) });
   } finally {
     if (locked) lock.releaseLock();
   }
@@ -99,9 +169,17 @@ function handle_(action, data, user) {
     case 'logCall':      return logCall_(data, user);
     case 'addPlan':      return addPlan_(data, user);
     case 'deletePlan':   return deletePlan_(data, user);
+    case 'onboardDoctor': return onboardDoctor_(data, user);
     case 'savePitch':    return savePitch_(data, by);
-    default: throw new Error('Unknown action: ' + action);
+    default: throw rejected_('Unknown action: ' + action);
   }
+}
+
+// A change the sheet refuses on purpose; sending it again would not help.
+function rejected_(message) {
+  const err = new Error(message);
+  err.rejected = true;
+  return err;
 }
 
 // ---------- authentication ----------
@@ -194,6 +272,9 @@ function getAll_(user) {
     doctors: readRows_('Doctors').filter(d => owns_(user, d.addedBy, d.addedByEmail)),
     calls: readRows_('Calls').filter(c => owns_(user, c.by, c.byEmail)),
     plan: readRows_('Plan').filter(p => owns_(user, p.by)),
+    objections: readRows_('Objections').filter(r => owns_(user, r.by, r.byEmail)),
+    wins: readRows_('Wins').filter(r => owns_(user, r.by, r.byEmail)),
+    insights: readRows_('Insights').filter(r => owns_(user, r.by, r.byEmail)),
     pitch: pitch,
     activity: readRows_('Activity').filter(a => owns_(user, a.by)).slice(-300).reverse()
   };
@@ -201,7 +282,7 @@ function getAll_(user) {
 
 function saveDoctor_(d, user) {
   const by = user.name;
-  if (!d.id) throw new Error('Doctor id missing');
+  if (!d.id) throw rejected_('Doctor id missing');
   const sh = getSheet_('Doctors');
   // An edit (a patch without "addedBy") for a doctor someone deleted meanwhile
   // must not bring back a half-empty row. Only a full "add" payload creates a row.
@@ -211,7 +292,9 @@ function saveDoctor_(d, user) {
     assertOwnsDoctor_(user, sh, exists);
     delete d.addedBy;
     delete d.addedByEmail;
+    prepareStatus_(d, rowObj_(sh, 'Doctors', exists));
   } else {
+    prepareStatus_(d, {});
     d.addedBy = user.name;
     d.addedByEmail = user.email;
     // Checked against the sheet itself, so a doctor a teammate just added is caught too.
@@ -221,7 +304,7 @@ function saveDoctor_(d, user) {
     const dup = readRows_('Doctors').find(r =>
       (mobile && digits(r.mobile) === mobile) ||
       (email && String(r.email || '').trim().toLowerCase() === email));
-    if (dup) throw new Error(dup.name + ' already exists in the sheet (same phone/email), so it was not added again');
+    if (dup) throw rejected_(dup.name + ' already exists in the sheet (same phone/email), so it was not added again');
   }
   d.updatedBy = by;
   d.updatedAt = nowStr_();
@@ -238,7 +321,7 @@ function assertOwnsDoctor_(user, sh, idx) {
   const h = SCHEMA.Doctors;
   const r = sh.getRange(idx, 1, 1, h.length).getValues()[0];
   if (!owns_(user, cell_(r[h.indexOf('addedBy')]), cell_(r[h.indexOf('addedByEmail')]))) {
-    throw new Error('This doctor belongs to another BD');
+    throw rejected_('This doctor belongs to another BD');
   }
 }
 
@@ -257,35 +340,83 @@ function deleteDoctor_(d, user) {
 function logCall_(data, user) {
   const by = user.name;
   const c = data.call;
-  if (!c || !c.id) throw new Error('Call id missing');
+  if (!c || !c.id) throw rejected_('Call id missing');
   const doc = data.doctor;
   const docSh = getSheet_('Doctors');
   const docIdx = doc && doc.id ? findRow_(docSh, doc.id) : 0;
   if (docIdx) assertOwnsDoctor_(user, docSh, docIdx);
   const old = readRows_('Calls').find(r => r.id === String(c.id));
-  if (old && !owns_(user, old.by, old.byEmail)) throw new Error('This call belongs to another BD');
+  if (old && !owns_(user, old.by, old.byEmail)) throw rejected_('This call belongs to another BD');
   c.by = user.name;
   c.byEmail = user.email;
   c.byPhone = user.phone;
+  c.meaningful = c.meaningful === 'Y' || c.meaningful === 'N' ? c.meaningful : '';
   const res = upsert_('Calls', c);
   if (docIdx) {
     delete doc.addedBy;
     delete doc.addedByEmail;
+    prepareStatus_(doc, rowObj_(docSh, 'Doctors', docIdx));
     doc.updatedBy = by;
     doc.updatedAt = nowStr_();
     upsert_('Doctors', doc);
   }
+  // Learnings recorded with the call, one row per kind. The id comes from the call,
+  // so a retried request updates the same rows.
+  const noted = [];
+  const base = { date: c.date, by: user.name, byEmail: user.email, callId: c.id, docId: c.docId, docName: c.docName };
+  [['Objections', data.objection, 'objection', '-obj', 'objection noted'],
+   ['Wins', data.win, null, '-win', 'what worked noted'],
+   ['Insights', data.insight, 'note', '-ins', 'insight noted']].forEach(([tab, item, need, suffix, label]) => {
+    if (!item) return;
+    const row = { id: c.id + suffix };
+    LEARNING_FIELDS[tab].forEach(k => { row[k] = String(item[k] || '').trim().slice(0, MAX_CELL); });
+    const filled = need ? row[need] : LEARNING_FIELDS[tab].some(k => row[k]);
+    if (!filled) return;
+    upsert_(tab, Object.assign(row, base));
+    noted.push(label);
+  });
   if (res.created) {
-    log_(by, 'Call logged', c.docName + ': ' + c.outcome + (c.next ? ' · next action ' + c.next : ''));
+    log_(by, 'Call logged', c.docName + ': ' + c.outcome + (c.next ? ' · next action ' + c.next : '') +
+      (noted.length ? ' · ' + noted.join(', ') : ''));
   }
   return true;
 }
 
+// A BD may move a doctor between the early stages, but never to or from Onboarded:
+// that is DigiDr's confirmation. Stage dates are set once and never overwritten.
+function prepareStatus_(d, cur) {
+  delete d.onboardedOn;
+  const curStatus = cur.status || '';
+  if (d.status === 'Onboarded' && curStatus !== 'Onboarded') d.status = 'Form submitted';
+  if (curStatus === 'Onboarded') delete d.status;
+  ['interestedOn', 'formOn'].forEach(k => {
+    if (cur[k] || !d.status || !/^\d{4}-\d{2}-\d{2}$/.test(d[k] || '')) delete d[k];
+  });
+  if (d.status) Object.assign(d, stageDates_(d.status, Object.assign({}, cur, d)));
+}
+
+// Stage dates a status implies that the record does not have yet.
+function stageDates_(status, cur) {
+  const set = {};
+  const day = today_();
+  if (['Interested', 'Form submitted', 'Onboarded'].indexOf(status) >= 0 && !cur.interestedOn) set.interestedOn = day;
+  if (['Form submitted', 'Onboarded'].indexOf(status) >= 0 && !cur.formOn) set.formOn = day;
+  return set;
+}
+
+function rowObj_(sh, name, idx) {
+  const h = SCHEMA[name];
+  const v = sh.getRange(idx, 1, 1, h.length).getValues()[0];
+  const o = {};
+  h.forEach((k, i) => { o[k] = cell_(v[i]); });
+  return o;
+}
+
 function addPlan_(p, user) {
   const by = user.name;
-  if (!p.id) throw new Error('Plan id missing');
+  if (!p.id) throw rejected_('Plan id missing');
   const old = readRows_('Plan').find(r => r.id === String(p.id));
-  if (old && !owns_(user, old.by)) throw new Error('This note belongs to another BD');
+  if (old && !owns_(user, old.by)) throw rejected_('This note belongs to another BD');
   p.by = by;
   p.createdAt = p.createdAt || nowStr_();
   const res = upsert_('Plan', p);
@@ -299,7 +430,7 @@ function deletePlan_(p, user) {
   const idx = findRow_(sh, p.id);
   if (!idx) return false;
   const owner = sh.getRange(idx, SCHEMA.Plan.indexOf('by') + 1).getValue();
-  if (!owns_(user, cell_(owner))) throw new Error('This note belongs to another BD');
+  if (!owns_(user, cell_(owner))) throw rejected_('This note belongs to another BD');
   const text = sh.getRange(idx, SCHEMA.Plan.indexOf('text') + 1).getValue();
   sh.deleteRow(idx);
   log_(by, 'Plan note removed', String(text));
@@ -317,6 +448,52 @@ function savePitch_(p, by) {
   return true;
 }
 
+function onboardDoctor_(d, user) {
+  if (!d.id) throw rejected_('Onboarding id missing');
+  if (!d.firstName || !d.email || !d.medicalSpecialty) {
+    throw rejected_('Name, email and specialty are required');
+  }
+  if (findRow_(getSheet_('Onboarding'), d.id)) return true; // a retry of a saved form
+
+  const list = v => (v || []).join(', ');
+  const row = {
+    id: d.id, submittedAt: nowStr_(), by: user.name, byEmail: user.email, doctorId: d.doctorId,
+    name: d.name || d.firstName, email: d.email, phone: d.phone,
+    specialty: d.medicalSpecialty, subSpecialty: list(d.medicalSubSpecialty), gender: d.gender,
+    registrationCouncil: d.registrationCouncil, stateCouncil: d.stateCouncil, regdNo: d.mciRegdNo,
+    registrationYear: d.registrationYear, yearsExperience: d.yearsExperience,
+    qualifications: list(d.qualifications),
+    fellowships: (d.fellowships || []).map(f => f.fellowship + (f.country ? ' (' + f.country + ')' : '')).join('; '),
+    medicalInstitute: d.medicalInstitute,
+    clinics: (d.clinicLocations || []).map(c => {
+      const parts = [c.clinicName, c.clinicAddress, c.districtCity, c.state, c.pincode].filter(Boolean);
+      return parts.length ? parts.join(', ') + (c.isDefault ? ' [primary]' : '') : '';
+    }).filter(Boolean).join('\n'),
+    about: d.aboutSection, termsAccepted: d.termsAccepted ? 'Y' : 'N',
+    photoUrl: savePhoto_(d.profilePhoto, d.name || d.firstName, d.id)
+  };
+  Object.keys(row).forEach(k => { row[k] = String(row[k] || '').slice(0, MAX_CELL); });
+  upsert_('Onboarding', row);
+  log_(user.name, 'Doctor onboarded', row.name + ' (' + row.specialty + ')');
+  return true;
+}
+
+function photoFolder_() {
+  const found = DriveApp.getFoldersByName(PHOTO_FOLDER);
+  return found.hasNext() ? found.next() : DriveApp.createFolder(PHOTO_FOLDER);
+}
+
+// Stores a data-URL image in Drive (private to the script owner) and returns its link.
+function savePhoto_(dataUrl, name, id) {
+  const m = /^data:(image\/(?:jpeg|png));base64,(.+)$/.exec(dataUrl || '');
+  if (!m) return '';
+  const fileName = name + ' - ' + id + (m[1] === 'image/png' ? '.png' : '.jpg');
+  const folder = photoFolder_();
+  const existing = folder.getFilesByName(fileName);
+  if (existing.hasNext()) return existing.next().getUrl();
+  return folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], fileName)).getUrl();
+}
+
 // ---------- sheet helpers ----------
 function getSheet_(name) {
   const ss = SpreadsheetApp.getActive();
@@ -328,9 +505,19 @@ function getSheet_(name) {
     sh.getRange(1, 1, sh.getMaxRows(), headers.length).setNumberFormat('@');
     sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
     sh.setFrozenRows(1);
+  } else if (!headersChecked_[name]) {
+    // A tab made by an older version may lack newer columns: add their headers.
+    const headers = SCHEMA[name];
+    if (sh.getMaxColumns() < headers.length) sh.insertColumnsAfter(sh.getMaxColumns(), headers.length - sh.getMaxColumns());
+    const row = sh.getRange(1, 1, 1, headers.length).getValues()[0];
+    headers.forEach((h, i) => {
+      if (row[i] === '') sh.getRange(1, i + 1).setNumberFormat('@').setValue(h).setFontWeight('bold');
+    });
   }
+  headersChecked_[name] = true;
   return sh;
 }
+const headersChecked_ = {};
 
 function readRows_(name) {
   const sh = getSheet_(name);
@@ -448,6 +635,10 @@ function safe_(s) {
 function short_(s) {
   s = s || '—';
   return s.length > 60 ? s.slice(0, 57) + '…' : s;
+}
+
+function today_() {
+  return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
 }
 
 function nowStr_() {

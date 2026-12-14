@@ -18,6 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icons/7.2.3/css/flag-icons.min.css">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
   body{
@@ -113,6 +114,36 @@
     border-bottom-color:#0E65D7;
   }
 
+  .menu-bar,.menu-backdrop{display:none;}
+  /* Phones: the tabs become a sidebar opened from the header button. */
+  @media (max-width:700px){
+    header.app{position:sticky;top:0;z-index:40;padding:10px 56px;background:rgba(255,255,255,0.96);}
+    header.app .logo{height:34px;margin:0 auto;}
+    header.app h1,header.app p{display:none;}
+    .menu-bar{
+      display:flex;align-items:center;justify-content:center;position:absolute;left:6px;top:50%;transform:translateY(-50%);
+      width:44px;height:44px;border:none;border-radius:10px;background:none;font-size:20px;color:#0C3B5E;cursor:pointer;
+    }
+    nav.tabs{
+      position:fixed;top:0;bottom:0;left:0;z-index:46;width:min(270px,82vw);
+      flex-direction:column;gap:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+      padding:12px 0;background:#F8FAFC;border:none;box-shadow:0 0 40px rgba(15,23,42,0.25);
+      transform:translateX(-100%);visibility:hidden;
+      transition:transform 0.25s ease,visibility 0.25s;
+    }
+    nav.tabs button:first-child{margin-left:0;}
+    nav.tabs button:last-child{margin-right:0;}
+    nav.tabs button{
+      text-align:left;font-size:15px;padding:14px 20px;
+      border-bottom:none;border-left:3px solid transparent;
+    }
+    nav.tabs button.active{background:#EFF6FF;border-left-color:#0E65D7;color:#0B57BE;}
+    body.menu-open{overflow:hidden;}
+    body.menu-open nav.tabs{transform:none;visibility:visible;transition:transform 0.25s ease;}
+    body.menu-open .menu-backdrop{display:block;position:fixed;inset:0;z-index:45;background:rgba(15,23,42,0.45);}
+  }
+  @media (prefers-reduced-motion:reduce){nav.tabs{transition:none;}}
+
   main{
     position:relative;
     z-index:2;
@@ -207,7 +238,7 @@
     font-size:16px;
     color:#0F172A;
     background-color:#F8FAFC;
-    border:1.5px solid #CBD5E1;
+    border:1.5px solid #75849B;
     border-radius:12px;
     outline:none;
     transition:all 0.25s ease;
@@ -289,8 +320,8 @@
   }
   .btn.ghost:hover{border-color:#0E65D7;color:#0E65D7;background:#EFF6FF;}
   .btn.small{padding:7px 13px;font-size:13px;border-radius:9px;}
-  .btn.clay{background:#ED930C;box-shadow:0 8px 20px rgba(237,147,12,0.3);}
-  .btn.clay:hover{background:#D9820A;}
+  .btn.clay{background:#ED930C;color:#0C3B5E;box-shadow:0 8px 20px rgba(237,147,12,0.3);}
+  .btn.clay:hover{background:#F6A52A;}
   .btn:disabled{background:#E2E8F0;color:#475569;cursor:not-allowed;box-shadow:none;transform:none;}
 
   /* dashboard */
@@ -366,8 +397,8 @@
     display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;
     padding:3px 10px;border-radius:20px;background:#F1F5F9;color:#475569;line-height:1.3;
   }
-  .due-chip.overdue{background:#FEF2F2;color:#DC2626;}
-  .due-chip.today{background:#FFF7ED;color:#C2620A;}
+  .due-chip.overdue{background:#FEF2F2;color:#B91C1C;}
+  .due-chip.today{background:#FFF7ED;color:#B45309;}
   .doc-head-right{display:flex;align-items:center;gap:12px;flex:none;}
   .doc-chevron{color:#64748B;font-size:13px;transition:transform 0.25s ease;}
   .doc-card.open .doc-chevron{transform:rotate(180deg);}
@@ -379,10 +410,10 @@
   .status-pill{
     font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;white-space:nowrap;line-height:1.3;
   }
-  .status-New{background:#FFF7ED;color:#C2620A;}
+  .status-New{background:#FFF7ED;color:#B45309;}
   .status-Contacted{background:#EFF6FF;color:#0E65D7;}
-  .status-Onboarded{background:#ECFDF5;color:#0F9D58;}
-  .status-Not-Interested{background:#FEF2F2;color:#DC2626;}
+  .status-Onboarded{background:#ECFDF5;color:#047857;}
+  .status-Not-Interested{background:#FEF2F2;color:#B91C1C;}
 
   .doc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows 0.28s ease;}
   .doc-card.open .doc-body{grid-template-rows:1fr;}
@@ -433,7 +464,7 @@
   }
   .doc-field .k{font-size:12px;}
   .list-tools{display:flex;justify-content:space-between;align-items:center;margin:-6px 0 12px;font-size:13px;color:#475569;}
-  .link-btn{background:none;border:none;font:inherit;font-weight:700;color:#0E65D7;cursor:pointer;padding:4px 6px;border-radius:6px;}
+  .link-btn{background:none;border:none;font:inherit;font-weight:700;color:#0B57BE;cursor:pointer;padding:4px 6px;border-radius:6px;}
   .link-btn:hover{background:#EFF6FF;}
 
   .empty{
@@ -521,7 +552,7 @@
 
   /* plan notes */
   .plan-x{
-    background:none;border:none;cursor:pointer;color:#94A3B8;font-size:16px;padding:4px 8px;border-radius:8px;
+    background:none;border:none;cursor:pointer;color:#64748B;font-size:16px;padding:4px 8px;border-radius:8px;
   }
   .plan-x:hover{color:#DC2626;background:#FEF2F2;}
   .sub-head{font-size:12.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.4px;margin:16px 0 2px;}
@@ -531,14 +562,14 @@
   .act-item:last-child{border-bottom:none;}
   .act-top{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#475569;}
   .act-action{font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;background:#EFF6FF;color:#0E65D7;white-space:nowrap;}
-  .act-action.del{background:#FEF2F2;color:#DC2626;}
-  .act-action.call{background:#FFF7ED;color:#C2620A;}
+  .act-action.del{background:#FEF2F2;color:#B91C1C;}
+  .act-action.call{background:#FFF7ED;color:#B45309;}
   .act-details{font-size:15px;color:#0F172A;margin-top:4px;line-height:1.45;}
   .meta-line{font-size:13px;color:#475569;margin-top:12px;}
 
   .outcome-tag{
     font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;
-    background:#FFF7ED;color:#C2620A;
+    background:#FFF7ED;color:#B45309;
     white-space:nowrap;
   }
 
@@ -644,23 +675,70 @@
   .fb-foot{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:rgba(0,0,0,0.35);font-size:14px;}
   .fb-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:15px;opacity:0.85;}
   @media (max-width:640px){.fb-nav{display:none;}.fb-bar .fb-title{font-size:14px;}}
+  input::placeholder,textarea::placeholder{color:#64748B;opacity:1;}
+
+  /* ---------- stages, weekly target, call learnings, weekly report ---------- */
+  .status-Interested{background:#F5F3FF;color:#6D28D9;}
+  .status-Form-submitted{background:#ECFEFF;color:#0E7490;}
+  .doc-card.st-Interested{border-left-color:#7C3AED;}
+  .doc-card.st-Form-submitted{border-left-color:#0891B2;}
+  select:disabled{opacity:1;background-color:#F1F5F9;color:#334155;cursor:not-allowed;}
+  .target-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+  .target-num{font-size:26px;font-weight:700;color:#0C3B5E;}
+  .target-lbl{font-size:13px;color:#475569;font-weight:600;}
+  .target-bar{height:10px;border-radius:6px;background:#E2E8F0;overflow:hidden;margin:12px 0 4px;}
+  .target-bar span{display:block;height:100%;width:0;background:#047857;border-radius:6px;transition:width .3s ease;}
+  .check-line{display:flex;align-items:center;gap:10px;margin:14px 0 0;cursor:pointer;}
+  .check-line input{width:18px;height:18px;padding:0;margin:0;flex:none;accent-color:#0E65D7;}
+  .learn-toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+  .learn-toggle{font:inherit;font-size:13px;font-weight:700;min-height:40px;padding:8px 12px;border-radius:9px;border:1.5px dashed #75849B;background:none;color:#334155;cursor:pointer;}
+  .learn-toggle:hover{border-color:#0E65D7;color:#0B57BE;}
+  .learn-toggle[aria-expanded="true"]{border-style:solid;border-color:#0E65D7;background:#EFF6FF;color:#0B57BE;}
+  .learn-panel{margin-top:12px;padding:4px 14px 14px;border:1px solid #E2E8F0;border-radius:12px;background:#F8FAFC;}
+  .learn-panel[hidden]{display:none;}
+  .learn-title{font-size:12.5px;font-weight:700;color:#0C3B5E;text-transform:uppercase;letter-spacing:.4px;margin-top:12px;}
+  .learn-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+  .learn-tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;background:#F1F5F9;color:#334155;}
+  .week-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .week-nav .wk-label{flex:1;min-width:180px;font-weight:700;color:#0C3B5E;text-align:center;}
+  .week-no{display:flex;align-items:center;gap:8px;margin:0;}
+  .week-no input{width:84px;}
+  .report-table{width:100%;border-collapse:collapse;font-size:15px;}
+  .report-table th,.report-table td{padding:10px 6px;border-bottom:1px solid #E2E8F0;text-align:left;vertical-align:top;}
+  .report-table th{font-size:12.5px;color:#475569;text-transform:uppercase;letter-spacing:.4px;}
+  .report-table .num{font-weight:700;font-size:17px;color:#0C3B5E;text-align:right;white-space:nowrap;}
+  .report-table th.num{font-size:12.5px;color:#475569;}
+  .report-table .def{display:block;font-size:12.5px;color:#475569;margin-top:2px;}
+  .from-log{margin-top:8px;padding:2px 12px;border-left:3px solid #BFDBFE;}
+  .learn-item{padding:8px 0;border-bottom:1px solid #E2E8F0;font-size:14px;color:#0F172A;}
+  .learn-item:last-child{border-bottom:none;}
+  .learn-item .li-doc{font-weight:700;color:#0C3B5E;}
+  .report-preview{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.5;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px;max-height:420px;overflow:auto;color:#0F172A;}
 </style>
+<link rel="stylesheet" href="onboarding/onboarding_form.css?v=4">
 </head>
 <body class="signed-out">
 
 <div class="hero-aurora" aria-hidden="true"></div>
 
 <header class="app">
+  <button type="button" class="menu-bar" id="menuBtn" aria-controls="tabNav" aria-expanded="false" aria-label="Open menu">
+    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+  </button>
   <img class="logo" src="https://storage.googleapis.com/digidr/logo.png" alt="DigiDr">
   <h1>Business Development Tracker</h1>
   <p>Doctor onboarding, follow-ups &amp; daily call register</p>
 </header>
 
-<nav class="tabs">
+<div class="menu-backdrop" id="menuBackdrop"></div>
+
+<nav class="tabs" id="tabNav">
   <button class="tab-btn active" data-view="dashboard">Today</button>
   <button class="tab-btn" data-view="addDoctor">Add Doctor</button>
+  <button class="tab-btn" data-view="onboarding">Doctor Onboarding</button>
   <button class="tab-btn" data-view="doctors">Doctor List</button>
   <button class="tab-btn" data-view="calls">Call Register</button>
+  <button class="tab-btn" data-view="report">Weekly Report</button>
   <button class="tab-btn" data-view="sheet">Sheet Log</button>
   <button class="tab-btn" data-view="about">About DigiDr</button>
 </nav>
@@ -690,6 +768,18 @@
     </div>
 
     <div class="card">
+      <div class="target-top">
+        <div>
+          <div class="target-num"><span id="wkOnboarded">0</span> of <span id="wkTarget">3</span></div>
+          <div class="target-lbl">doctors onboarded this week</div>
+        </div>
+        <button class="btn small ghost" onclick="showView('report')"><i class="fa-solid fa-file-lines"></i> Weekly report</button>
+      </div>
+      <div class="target-bar" id="wkBarWrap" role="progressbar" aria-label="Doctors onboarded this week" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span id="wkBar"></span></div>
+      <div class="hint" id="wkHint"></div>
+    </div>
+
+    <div class="card">
       <h2 class="section-title"><i class="fa-solid fa-phone"></i> FOLLOW-UPS DUE TODAY / OVERDUE</h2>
       <div id="dueList"></div>
       <div id="todayNotes"></div>
@@ -698,7 +788,7 @@
     <div class="card">
       <h2 class="section-title"><i class="fa-solid fa-list-check"></i> TOMORROW'S PLAN</h2>
       <div id="tomorrowList"></div>
-      <label>Add a note to tomorrow's plan</label>
+      <label for="planNote">Add a note to tomorrow's plan</label>
       <textarea id="planNote" placeholder="e.g. Call Dr. Mehta again after 11am, she asked us to try later"></textarea>
       <button class="btn small" style="margin-top:10px;" onclick="addPlanNote()">Add to plan</button>
     </div>
@@ -711,16 +801,16 @@
     <div class="card">
       <div class="row3">
         <div>
-          <label>Doctor's name *</label>
+          <label for="f_name">Doctor's name *</label>
           <input id="f_name" placeholder="Dr. Ananya Rao">
         </div>
         <div>
-          <label>Email ID</label>
+          <label for="f_email">Email ID</label>
           <input id="f_email" type="email" placeholder="doctor@clinic.com">
           <span class="field-error-msg" id="f_email_err">Enter a valid email address.</span>
         </div>
         <div>
-          <label>Mobile number</label>
+          <label for="f_mobile">Mobile number</label>
           <input id="f_mobile" type="tel">
           <span class="field-error-msg" id="f_mobile_err">Enter a valid phone number.</span>
         </div>
@@ -728,24 +818,388 @@
 
       <div class="row3">
         <div>
-          <label>Department / Speciality</label>
+          <label for="f_dept">Department / Speciality</label>
           <select id="f_dept" class="dept-select" onchange="toggleDeptOther('f')"></select>
-          <input id="f_dept_other" type="text" placeholder="Enter speciality" style="display:none;margin-top:8px;">
+          <input id="f_dept_other" aria-label="Speciality" type="text" placeholder="Enter speciality" style="display:none;margin-top:8px;">
         </div>
         <div>
-          <label>Onboarding status</label>
+          <label for="f_status">Onboarding status</label>
           <select id="f_status" class="status-select"></select>
         </div>
         <div>
-          <label>Next follow-up date</label>
+          <label for="f_followup">Next follow-up date</label>
           <input id="f_followup" type="date">
         </div>
       </div>
 
-      <label>Remarks</label>
+      <label for="f_remarks">Remarks</label>
       <textarea id="f_remarks" placeholder="Notes from the call, best time to reach, objections, interest level..."></textarea>
 
       <button class="btn" style="margin-top:16px;" onclick="saveDoctor()">Save doctor</button>
+    </div>
+  </div>
+
+  <!-- DOCTOR ONBOARDING (styles and behaviour are in onboarding/) -->
+  <div class="view" id="view-onboarding">
+    <h2 class="section-title"><i class="fa-solid fa-user-check"></i> NEW ONBOARDING</h2>
+    <h3 class="big">Onboard a doctor</h3>
+    <div class="ob" id="obRoot">
+      <div id="onboardingFormContent">
+          <form id="onboardingForm" onsubmit="handleOnboardingSubmit(event)" novalidate>
+
+            <!-- ============= PERSONAL DETAILS ============= -->
+            <div class="section-block">
+              <div class="section-title-row">
+                <div class="section-title"><i class="fa-solid fa-id-card"></i> Personal Details</div>
+              </div>
+              <hr class="section-divider">
+
+              <!-- Profile Photo + identity fields (side by side on desktop, stacked on mobile) -->
+              <div class="personal-header">
+              <div class="photo-upload-row">
+                <label class="avatar-upload" for="profilePhotoInput" title="Upload profile photo">
+                  <div class="avatar-circle" id="avatarPreview"><i class="fa-solid fa-user"></i></div>
+                  <span class="avatar-camera-btn" aria-hidden="true">
+                    <i class="fa-solid fa-camera"></i>
+                  </span>
+                  <input type="file" id="profilePhotoInput" accept="image/*" hidden>
+                </label>
+                <div class="photo-upload-text">
+                  <p class="photo-upload-title">Upload Profile Photo</p>
+                  <p class="photo-upload-desc"><span class="photo-upload-hint">A clear headshot builds trust.<br></span>Use portrait orientation.</p>
+                  <p class="photo-upload-desc field-error-msg" id="photoError" style="display:none;"></p>
+                </div>
+              </div>
+
+              <div class="form-row form-row-2 personal-header-fields">
+                <div class="form-group">
+                  <div class="input-wrapper">
+                    <input type="text" id="salutation" aria-label="Salutation" class="form-input has-icon readonly-field" value="Doctor (Dr.)" readonly>
+                    <i class="fa-solid fa-user-doctor field-icon"></i>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-wrapper">
+                    <input type="text" id="firstName" class="form-input has-icon" placeholder="Full Name *" aria-label="Full Name">
+                    <i class="fa-solid fa-user field-icon"></i>
+                  </div>
+                  <span class="field-error-msg">Full name is required.</span>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-wrapper">
+                    <input type="email" id="email" class="form-input has-icon" placeholder="Email Address *" aria-label="Email Address">
+                    <i class="fa-solid fa-envelope field-icon"></i>
+                  </div>
+                  <span class="field-error-msg">Enter a valid email address.</span>
+                </div>
+
+                <div class="form-group">
+                  <input type="tel" id="phone" class="form-input" placeholder="Phone Number *" aria-label="Phone Number">
+                  <span class="field-error-msg">Enter a valid phone number.</span>
+                </div>
+              </div>
+              </div>
+
+              <div class="form-row form-row-2 personal-row-2">
+
+                <div class="form-group">
+                  <input type="hidden" id="gender">
+                  <div class="custom-select-trigger" id="genderTrigger" onclick="openDropdownModal('gender')">
+                    <span class="trigger-content">
+                      <i class="fa-solid fa-venus-mars field-icon-inline"></i>
+                      <span class="placeholder-text" id="genderText">Select Gender</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+                  </div>
+                  <span class="field-error-msg">This field is required.</span>
+                </div>
+
+                <div class="regd-no-combo">
+                  <div class="form-group council-part">
+                    <input type="hidden" id="registrationCouncil">
+                    <div class="custom-select-trigger council-trigger-compact" id="registrationCouncilTrigger" onclick="openDropdownModal('registrationCouncil')">
+                      <span class="trigger-content">
+                        <i class="fa-solid fa-building-columns field-icon-inline"></i>
+                        <span class="placeholder-text" id="registrationCouncilText">NMC / DCI</span>
+                      </span>
+                      <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+                    </div>
+                    <span class="field-error-msg">Required.</span>
+                  </div>
+
+                  <!-- Greyed out until NMC / DCI is chosen -->
+                  <div class="form-group regdno-part">
+                    <input type="hidden" id="stateCouncil">
+                    <div class="custom-select-trigger council-trigger-compact disabled" id="stateCouncilTrigger" onclick="openDropdownModal('stateCouncil')">
+                      <span class="trigger-content">
+                        <i class="fa-solid fa-landmark field-icon-inline"></i>
+                        <span class="placeholder-text" id="stateCouncilText">State council</span>
+                      </span>
+                      <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+                    </div>
+                    <span class="field-error-msg">Required.</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row form-row-3 personal-row-3">
+                <div class="form-group">
+                  <div class="input-wrapper">
+                    <input type="text" id="mciRegdNo" class="form-input has-icon" placeholder="Regd. No. *" aria-label="Registration number">
+                    <i class="fa-solid fa-hashtag field-icon"></i>
+                  </div>
+                  <span class="field-error-msg">Registration number is required.</span>
+                </div>
+
+                <!-- Year of Registration + auto-filled Years of Experience share one column -->
+                <div class="reg-exp-combo">
+                  <div class="form-group">
+                    <input type="hidden" id="registrationYear">
+                    <div class="custom-select-trigger" id="registrationYearTrigger" onclick="openDropdownModal('registrationYear')">
+                      <span class="trigger-content">
+                        <i class="fa-solid fa-calendar-check field-icon-inline"></i>
+                        <span class="placeholder-text" id="registrationYearText">Regd. Year *</span>
+                      </span>
+                      <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+                    </div>
+                    <span class="field-error-msg">This field is required.</span>
+                  </div>
+
+                  <!-- Filled in automatically from the Year of Registration; not editable -->
+                  <div class="form-group">
+                    <input type="hidden" id="yearsExperience">
+                    <div class="input-wrapper">
+                      <input type="text" id="yearsExperienceDisplay" aria-label="Years of experience" class="form-input has-icon readonly-field"
+                        placeholder="Years of Experience" readonly tabindex="-1">
+                      <i class="fa-solid fa-briefcase field-icon"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ============= MEDICAL CREDENTIALS ============= -->
+            <div class="section-block">
+              <div class="section-title-row">
+                <div class="section-title"><i class="fa-solid fa-heart-pulse"></i> Medical Credentials</div>
+              </div>
+              <hr class="section-divider">
+
+              <div class="form-row form-row-2">
+                <div class="form-group">
+                  <input type="hidden" id="medicalSpecialty">
+                  <div class="custom-select-trigger" id="medicalSpecialtyTrigger" onclick="openDropdownModal('medicalSpecialty')">
+                    <span class="trigger-content">
+                      <i class="fa-solid fa-bookmark field-icon-inline"></i>
+                      <span class="placeholder-text" id="medicalSpecialtyText">Medical Specialty *</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+                  </div>
+                  <span class="field-error-msg">This field is required.</span>
+                </div>
+
+                <div class="form-group">
+                  <input type="hidden" id="medicalSubSpecialty">
+                  <div class="custom-select-trigger" id="medicalSubSpecialtyTrigger" onclick="openDropdownModal('medicalSubSpecialty')">
+                    <span class="trigger-content">
+                      <i class="fa-solid fa-bookmark field-icon-inline"></i>
+                      <span class="placeholder-text" id="medicalSubSpecialtyText">Medical Sub-specialty</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row form-row-2">
+                <div class="form-group">
+                  <input type="hidden" id="qualifications">
+                  <div class="custom-select-trigger multi" id="qualificationsTrigger"
+                    onclick="openDropdownModal('qualifications')">
+                    <span class="trigger-content">
+                      <i class="fa-solid fa-graduation-cap field-icon-inline"></i>
+                      <span class="placeholder-text" id="qualificationsText">Qualifications</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+                  </div>
+                  <span class="field-error-msg">Qualifications are required.</span>
+                </div>
+
+                <div class="form-group">
+                  <input type="hidden" id="medicalInstitute">
+                  <div class="custom-select-trigger" id="medicalInstituteTrigger" onclick="openDropdownModal('medicalInstitute')">
+                    <span class="trigger-content">
+                      <i class="fa-solid fa-building-columns field-icon-inline"></i>
+                      <span class="placeholder-text" id="medicalInstituteText">Medical Institute</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ============= FELLOWSHIP DETAILS ============= -->
+            <!-- Optional: the list follows the Medical Specialty chosen above -->
+            <div class="section-block">
+              <div class="section-title-row">
+                <div class="section-title"><i class="fa-solid fa-award"></i> Fellowship Details (if any)</div>
+                <button type="button" class="section-add-btn" id="addFellowshipBtn" onclick="addFellowship()" title="Add another fellowship">
+                  <i class="fa-solid fa-plus"></i>
+                  <span>Add</span>
+                </button>
+              </div>
+              <hr class="section-divider">
+
+              <!-- Fellowship blocks are rendered here by onboarding_form.js -->
+              <div id="fellowshipsContainer"></div>
+            </div>
+
+            <!-- ============= CLINIC DETAILS ============= -->
+            <div class="section-block">
+              <div class="section-title-row">
+                <div class="section-title"><i class="fa-solid fa-hospital"></i> Hospital/Clinic Details</div>
+                <button type="button" class="section-add-btn" id="addLocationBtn" onclick="addClinicLocation()" title="Add another location">
+                  <i class="fa-solid fa-plus"></i>
+                  <span>Add</span>
+                </button>
+              </div>
+              <hr class="section-divider">
+
+              <!-- Location blocks (up to 3) are rendered here by onboarding_form.js -->
+              <div id="clinicLocationsContainer"></div>
+            </div>
+
+            <!-- ============= ABOUT SECTION ============= -->
+            <div class="section-block">
+              <div class="section-title-row">
+                <div class="section-title"><i class="fa-solid fa-user-pen"></i> About Section</div>
+                <button type="button" class="section-edit-btn" id="aboutEditBtn" onclick="enterAboutEditMode()" title="Edit your bio">
+                  <i class="fa-solid fa-pencil"></i>
+                  <span>Edit</span>
+                </button>
+                <div class="about-action-btns" id="aboutActionBtns" style="display: none; gap: 8px;">
+                  <button type="button" class="about-btn about-cancel-btn" onclick="cancelAboutEdit()">Cancel</button>
+                  <button type="button" class="about-btn about-save-btn" onclick="saveAboutEdit()">Save</button>
+                </div>
+              </div>
+              <hr class="section-divider">
+
+              <div class="form-group">
+                <!-- ===== RICH TEXT EDITOR (About Section) =====
+                     Three pieces work together here:
+                     1. .rte-toolbar  - the Bold / Italic / Bullets buttons
+                     2. #aboutEditor  - the box the doctor actually types into
+                                        (contenteditable = an editable div)
+                     3. #aboutSection - a hidden <textarea> that holds the same
+                                        content as HTML text. It stays because
+                                        validation, draft-saving and form submit
+                                        all read this field. The editor copies
+                                        its content into it on every keystroke. -->
+                <div class="rte-wrapper" id="aboutRteWrapper">
+
+                  <!-- Formatting buttons. Hidden until the doctor clicks "Edit".
+                       onmousedown (not onclick) + preventDefault keeps the text
+                       cursor inside the editor, so the selection isn't lost. -->
+                  <div class="rte-toolbar" id="aboutRteToolbar">
+                    <button type="button" class="rte-btn" data-rte-command="bold" title="Bold (Ctrl+B)"
+                      onmousedown="handleRteButton(event, 'bold')">
+                      <i class="fa-solid fa-bold"></i>
+                    </button>
+                    <button type="button" class="rte-btn" data-rte-command="italic" title="Italic (Ctrl+I)"
+                      onmousedown="handleRteButton(event, 'italic')">
+                      <i class="fa-solid fa-italic"></i>
+                    </button>
+                    <button type="button" class="rte-btn" data-rte-command="insertUnorderedList" title="Bullet list"
+                      onmousedown="handleRteButton(event, 'insertUnorderedList')">
+                      <i class="fa-solid fa-list-ul"></i>
+                    </button>
+                  </div>
+
+                  <!-- The visible editing area. data-placeholder shows the grey
+                       hint text via CSS when the editor is empty. -->
+                  <div id="aboutEditor" class="rte-editor" contenteditable="false"
+                    data-placeholder="Share a short bio patients will see on your DigiDr microsite..."
+                    role="textbox" aria-multiline="true" aria-label="About section"></div>
+                </div>
+
+                <!-- Hidden mirror of the editor content. Never shown to the doctor. -->
+                <textarea id="aboutSection" class="rte-hidden-input" rows="6" tabindex="-1"
+                  aria-hidden="true" readonly></textarea>
+                <span class="field-error-msg">Tell us a bit more (min. 20 characters).</span>
+              </div>
+            </div>
+
+            <!-- ============= INFO BOX ============= -->
+            <div class="info-box">
+              <div class="info-box-title">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>What DigiDr builds for you after the moment you register</span>
+              </div>
+              <div class="info-grid">
+                <div class="info-item">
+                  <div class="info-item-icon"><i class="fa-solid fa-circle-check"></i></div>
+                  <div>
+                    <div class="info-item-title">Verified Doctor Profile</div>
+                    <div class="info-item-desc">Permanent, SEO-structured, indexed by Google</div>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-item-icon"><i class="fa-solid fa-globe"></i></div>
+                  <div>
+                    <div class="info-item-title">Smart Microsite</div>
+                    <div class="info-item-desc">digidr.app/yourname &mdash; live in minutes</div>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-item-icon"><i class="fa-solid fa-photo-film"></i></div>
+                  <div>
+                    <div class="info-item-title">AI Content Layer</div>
+                    <div class="info-item-desc">Speciality posts, reels, and emailers &mdash; published as you</div>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-item-icon"><i class="fa-solid fa-calendar-check"></i></div>
+                  <div>
+                    <div class="info-item-title">Appointment Infrastructure</div>
+                    <div class="info-item-desc">Booking, payments, and reminders &mdash; ready to go</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Terms Checkbox -->
+            <div class="checkbox-group">
+              <input type="checkbox" id="agreeTerms">
+              <label class="checkbox-label" for="agreeTerms">
+                The doctor has checked these details, agrees to the <a href="#" onclick="openLegalModal('terms'); return false;">Terms of Service</a> and
+                <a href="#" onclick="openLegalModal('privacy'); return false;">Privacy Policy</a>, and consents to DigiDr using them for onboarding *
+              </label>
+            </div>
+            <p class="ob-missing" id="obMissing" aria-live="polite"></p>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submitBtn" class="submit-btn" disabled>
+              <span>Start free trial</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
+      </div>
+
+      <!-- Success Message Container -->
+        <div id="onboardingSuccessContent" class="success-container">
+          <div class="success-icon">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <h3 class="success-title">Your Registration is Successful!</h3>
+          <p class="success-desc">Thank you for registering with DigiDr. Your registration has been successfully
+            completed, and we have received profile details.</p>
+          <p class="success-desc success-desc-followup"><strong>Keep an eye on your registered email address</strong>
+            for your DigiDr login link and the next steps.</p>
+          <button type="button" class="visit-btn" onclick="anotherOnboarding()">
+            <span>Onboard another doctor</span>
+          </button>
+        </div>
     </div>
   </div>
 
@@ -758,8 +1212,8 @@
     </div>
     <p class="page-sub">The doctors you added. Changes here are saved to the sheet.</p>
     <div class="filters">
-      <input id="searchDoc" placeholder="Search by name, department, phone, email or BD..." oninput="renderDoctors()">
-      <select id="filterStatus" onchange="renderDoctors()">
+      <input id="searchDoc" aria-label="Search doctors" placeholder="Search by name, department, phone, email or BD..." oninput="renderDoctors()">
+      <select id="filterStatus" aria-label="Filter by status" onchange="renderDoctors()">
         <option value="">All statuses</option>
       </select>
     </div>
@@ -776,29 +1230,70 @@
     <h3 class="big">Daily call register</h3>
 
     <div class="card">
-      <label>Doctor called</label>
+      <label for="c_doctor">Doctor contacted (call or visit)</label>
       <select id="c_doctor"></select>
       <div class="row2">
         <div>
-          <label>Outcome</label>
+          <label for="c_outcome">Outcome</label>
           <select id="c_outcome">
             <option>Connected — interested</option>
             <option>Connected — not interested</option>
             <option>Connected — needs follow-up</option>
             <option>No answer</option>
             <option>Number invalid / switched off</option>
-            <option>Onboarding completed</option>
           </select>
         </div>
         <div>
-          <label>Next action date</label>
+          <label for="c_next">Next action date</label>
           <input id="c_next" type="date">
           <div class="hint">Becomes the doctor's next follow-up. Leave empty to clear it.</div>
         </div>
       </div>
-      <label>Call notes</label>
+      <label for="c_notes">Call notes</label>
       <textarea id="c_notes" placeholder="What was discussed..."></textarea>
-      <button class="btn" style="margin-top:14px;" onclick="logCall()">Log this call</button>
+      <label class="check-line" for="c_meaningful"><input type="checkbox" id="c_meaningful" checked> Meaningful conversation (you discussed DigiDr with the doctor)</label>
+
+      <div class="learn-toggles">
+        <button type="button" class="learn-toggle" aria-expanded="false" aria-controls="lp_obj" onclick="toggleLearn('lp_obj')"><i class="fa-solid fa-plus"></i> Objection raised</button>
+        <button type="button" class="learn-toggle" aria-expanded="false" aria-controls="lp_win" onclick="toggleLearn('lp_win')"><i class="fa-solid fa-plus"></i> What worked</button>
+        <button type="button" class="learn-toggle" aria-expanded="false" aria-controls="lp_ins" onclick="toggleLearn('lp_ins')"><i class="fa-solid fa-plus"></i> Interesting insight</button>
+      </div>
+      <div class="learn-panel" id="lp_obj" hidden>
+        <div class="learn-title">Objection</div>
+        <label for="lo_objection">Objection raised *</label>
+        <textarea id="lo_objection" placeholder="e.g. Already uses another app for appointments"></textarea>
+        <div class="row2">
+          <div><label for="lo_reason">Reason behind the hesitation</label><input id="lo_reason"></div>
+          <div><label for="lo_resolved">Was it resolved?</label><select id="lo_resolved"><option>No</option><option>Partly</option><option>Yes</option></select></div>
+        </div>
+        <label for="lo_addressed">How you addressed it</label>
+        <textarea id="lo_addressed"></textarea>
+        <label for="lo_support">Support or clarification needed from DigiDr</label>
+        <input id="lo_support">
+      </div>
+      <div class="learn-panel" id="lp_win" hidden>
+        <div class="learn-title">What worked</div>
+        <label for="lw_approach">How you approached the doctor</label><input id="lw_approach">
+        <label for="lw_interest">What generated interest</label><input id="lw_interest">
+        <label for="lw_usp">Which USP appealed most</label><input id="lw_usp">
+        <label for="lw_helped">What helped secure the onboarding</label><input id="lw_helped">
+        <label for="lw_tip">What other fellows can copy</label><input id="lw_tip">
+      </div>
+      <div class="learn-panel" id="lp_ins" hidden>
+        <div class="learn-title">Interesting insight</div>
+        <label for="li_type">Type</label>
+        <select id="li_type">
+          <option>New requirement or use case</option>
+          <option>Product suggestion</option>
+          <option>Market insight</option>
+          <option>Unexpected feedback</option>
+          <option>Partnership opportunity</option>
+        </select>
+        <label for="li_note">What the doctor said *</label>
+        <textarea id="li_note"></textarea>
+      </div>
+
+      <button class="btn" style="margin-top:16px;" onclick="logCall()">Log this call</button>
     </div>
 
     <div class="card">
@@ -809,6 +1304,59 @@
     <div class="card">
       <h2 class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> ALL CALLS</h2>
       <div id="callListAll"></div>
+    </div>
+  </div>
+
+  <!-- WEEKLY REPORT -->
+  <div class="view" id="view-report">
+    <h2 class="section-title"><i class="fa-solid fa-file-lines"></i> WEEKLY REPORT</h2>
+    <h3 class="big">Weekly BD Fellowship Report</h3>
+    <p class="page-sub">The numbers and your call-log entries fill in by themselves. Add your notes, email the report to info@digidr.app, then tell the DigiDr fellows' group.</p>
+
+    <div class="card">
+      <div class="week-nav">
+        <button type="button" class="btn small ghost" id="rpPrev" onclick="moveReportWeek(-1)" aria-label="Previous week"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="wk-label" id="rpWeekLabel" aria-live="polite"></span>
+        <button type="button" class="btn small ghost" id="rpNext" onclick="moveReportWeek(1)" aria-label="Next week"><i class="fa-solid fa-chevron-right"></i></button>
+        <label class="week-no" for="rp_week">Week no. <input id="rp_week" type="number" min="1" max="99" inputmode="numeric" oninput="saveReportDraft()"></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title"><i class="fa-solid fa-chart-simple"></i> PERFORMANCE</h2>
+      <table class="report-table">
+        <thead><tr><th scope="col">Performance parameter</th><th scope="col" class="num">Actual</th></tr></thead>
+        <tbody id="rpStats"></tbody>
+      </table>
+      <div class="hint" id="rpTarget"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title"><i class="fa-solid fa-pen"></i> YOUR NOTES</h2>
+      <label for="rp_best">Best onboarding experience and learning</label>
+      <textarea id="rp_best" oninput="saveReportDraft()"></textarea>
+      <div id="rpWins"></div>
+      <label for="rp_objections">Major objections encountered</label>
+      <textarea id="rp_objections" oninput="saveReportDraft()"></textarea>
+      <div id="rpObjections"></div>
+      <label for="rp_convos">Interesting doctor conversations</label>
+      <textarea id="rp_convos" oninput="saveReportDraft()"></textarea>
+      <div id="rpInsights"></div>
+      <label for="rp_learning">Personal learning and improvement areas</label>
+      <textarea id="rp_learning" oninput="saveReportDraft()"></textarea>
+      <label for="rp_plan">Next week's action plan</label>
+      <textarea id="rp_plan" oninput="saveReportDraft()"></textarea>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title"><i class="fa-solid fa-paper-plane"></i> SEND</h2>
+      <div class="page-actions">
+        <button class="btn" onclick="emailReport()"><i class="fa-solid fa-envelope"></i> Email report</button>
+        <button class="btn ghost" onclick="copyReport()"><i class="fa-regular fa-copy"></i> Copy report</button>
+      </div>
+      <p class="hint">Opens your email app, addressed to info@digidr.app with the subject filled in. If the email opens empty or cut off, use Copy report and paste it into a new email.</p>
+      <div class="sub-head">Preview</div>
+      <pre class="report-preview" id="rpPreview"></pre>
     </div>
   </div>
 
@@ -895,19 +1443,19 @@
 
     <!-- Edit mode -->
     <div class="card about-block" id="aboutEdit" style="display:none;">
-      <label>What is DigiDr</label>
+      <label for="ab_what">What is DigiDr</label>
       <textarea id="ab_what" placeholder="e.g. DigiDr is the AI infrastructure layer that runs a doctor's practice — intake, notes, scheduling, and patient follow-up — behind the scenes."></textarea>
 
-      <label>Why a doctor should care</label>
+      <label for="ab_why">Why a doctor should care</label>
       <textarea id="ab_why" placeholder="e.g. Saves hours on documentation, reduces missed follow-ups, works with their existing workflow..."></textarea>
 
-      <label>How onboarding works (one step per line)</label>
+      <label for="ab_steps">How onboarding works (one step per line)</label>
       <textarea id="ab_steps" style="min-height:110px;" placeholder="Collect doctor's basic details&#10;Verify credentials&#10;Set up their profile&#10;Walk through the app&#10;Confirm and go live"></textarea>
 
-      <label>Onboarding time badge text</label>
+      <label for="ab_time">Onboarding time badge text</label>
       <input id="ab_time" placeholder="Onboarding takes just 10–12 minutes">
 
-      <label>Call script — quick reference</label>
+      <label for="ab_script">Call script — quick reference</label>
       <textarea id="ab_script" style="min-height:100px;" placeholder="e.g. Hi Doctor, I'm calling from DigiDr — we run the AI infrastructure that handles..."></textarea>
 
       <button class="btn" style="margin-top:14px;" onclick="saveAbout()">Save</button>
@@ -928,10 +1476,10 @@
   <form class="modal" method="post" action="#" novalidate onsubmit="event.preventDefault(); doLogin();">
     <h3>Sign in</h3>
     <p>Use the email and password your admin gave you.</p>
-    <label>Email</label>
+    <label for="bd_email">Email</label>
     <input id="bd_email" name="email" type="email" autocomplete="username" placeholder="rohan@digidr.com">
     <span class="field-error-msg" id="bd_email_err">Enter a valid email address.</span>
-    <label>Password</label>
+    <label for="bd_password">Password</label>
     <div style="position:relative;">
       <input id="bd_password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="Enter your password"
              style="padding-right:44px;">
@@ -950,38 +1498,38 @@
     <h3>Edit doctor</h3>
     <div class="row2">
       <div>
-        <label>Doctor's name *</label>
+        <label for="e_name">Doctor's name *</label>
         <input id="e_name">
       </div>
       <div>
-        <label>Email ID</label>
+        <label for="e_email">Email ID</label>
         <input id="e_email" type="email">
         <span class="field-error-msg" id="e_email_err">Enter a valid email address.</span>
       </div>
     </div>
     <div class="row2">
       <div>
-        <label>Mobile number</label>
+        <label for="e_mobile">Mobile number</label>
         <input id="e_mobile" type="tel">
         <span class="field-error-msg" id="e_mobile_err">Enter a valid phone number.</span>
       </div>
       <div>
-        <label>Department / Speciality</label>
+        <label for="e_dept">Department / Speciality</label>
         <select id="e_dept" class="dept-select" onchange="toggleDeptOther('e')"></select>
-        <input id="e_dept_other" type="text" placeholder="Enter speciality" style="display:none;margin-top:8px;">
+        <input id="e_dept_other" aria-label="Speciality" type="text" placeholder="Enter speciality" style="display:none;margin-top:8px;">
       </div>
     </div>
     <div class="row2">
       <div>
-        <label>Onboarding status</label>
+        <label for="e_status">Onboarding status</label>
         <select id="e_status" class="status-select"></select>
       </div>
       <div>
-        <label>Next follow-up date</label>
+        <label for="e_followup">Next follow-up date</label>
         <input id="e_followup" type="date">
       </div>
     </div>
-    <label>Remarks</label>
+    <label for="e_remarks">Remarks</label>
     <textarea id="e_remarks"></textarea>
     <div class="modal-actions">
       <button class="btn" onclick="saveEdit()">Save changes</button>
@@ -992,8 +1540,95 @@
 
 </div>
 
+<!-- Doctor onboarding popups -->
+<div class="ob" id="obModals">
+  <!-- Shared Dropdown Selection Modal -->
+  <div class="select-modal-backdrop" id="selectModalBackdrop" onclick="handleModalBackdropClick(event)">
+    <div class="select-modal-card">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <div class="modal-title">
+          <i class="fa-solid" id="modalIcon" style="color:#0360D9;"></i>
+          <span id="modalTitleText">Select an option</span>
+        </div>
+        <button type="button" class="modal-close-btn" id="modalCloseBtn" onclick="closeDropdownModal()" aria-label="Close">
+          <i class="fa-solid fa-xmark" id="modalCloseIcon"></i>
+          <span class="modal-done-label" id="modalDoneLabel">Done</span>
+        </button>
+      </div>
+
+      <!-- Modal Search Bar (typing something new surfaces a "+ Add" row in the list) -->
+      <div class="modal-search-row" id="modalSearchRow">
+        <div class="modal-search-box" id="modalSearchBox">
+          <i class="fa-solid fa-magnifying-glass search-icon" id="modalSearchIcon"></i>
+          <i class="fa-solid fa-plus search-icon add-icon" id="modalAddIcon"></i>
+          <button type="button" class="search-back-btn" id="searchBackBtn"
+            title="Back to list" aria-label="Back to list" onclick="toggleSearchAddMode()">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <input type="text" id="modalSearchInput" aria-label="Search options" placeholder="Search..." autocomplete="off"
+            oninput="handleModalSearchInput(this)" onkeydown="handleModalSearchKeydown(event)">
+          <button type="button" class="search-save-btn" id="searchSaveBtn"
+            tabindex="-1" aria-hidden="true" onclick="handleSearchSaveClick()">
+            <i class="fa-solid fa-check"></i> Save
+          </button>
+        </div>
+      </div>
+
+      <!-- Shown instead of the list when a field has nothing listed yet -->
+      <p class="modal-empty-hint" id="modalEmptyHint" hidden>
+        Nothing listed here yet. Type yours and press Enter or tap Save.
+      </p>
+
+      <!-- Selected Chips (multi-select only) -->
+      <div class="modal-chips-row" id="modalChipsRow"></div>
+
+      <!-- Options List -->
+      <ul class="modal-options-list" id="modalOptionsList"></ul>
+    </div>
+  </div>
+
+  <!-- Legal Content Modal (Terms of Service / Privacy Policy) -->
+  <div class="legal-modal-backdrop" id="legalModalBackdrop" onclick="handleLegalModalBackdropClick(event)">
+    <div class="legal-modal-card">
+
+      <div class="modal-header">
+        <div class="modal-title">
+          <i class="fa-solid fa-file-shield" id="legalModalIcon" style="color:#0360D9;"></i>
+          <span id="legalModalTitleText">Terms of Service</span>
+        </div>
+      </div>
+
+      <div class="legal-modal-body" id="legalModalBody">
+        <p class="legal-updated" id="legalModalUpdated">Last updated on 20th May 2026</p>
+      </div>
+
+      <div class="legal-modal-footer">
+        <button type="button" class="legal-accept-btn" onclick="closeLegalModal()">Got it</button>
+      </div>
+    </div>
+  </div>
+  <div class="photo-modal" id="photoModal" aria-hidden="true">
+    <div class="photo-modal-card" role="dialog" aria-modal="true" aria-label="Profile photo">
+      <button type="button" class="photo-modal-close" id="photoModalClose" aria-label="Close">&times;</button>
+      <img id="photoModalImg" class="photo-modal-img" alt="Profile photo">
+      <p class="photo-modal-note">For best results, use a portrait photo<br>(taller than it is wide).</p>
+      <div class="photo-modal-actions">
+        <button type="button" class="photo-modal-reupload" id="photoModalReupload">
+          <i class="fa-solid fa-camera"></i> Re-upload
+        </button>
+        <button type="button" class="photo-modal-remove" id="photoModalRemove">
+          <i class="fa-solid fa-trash"></i> Remove
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- International Phone Input JS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js"></script>
+<script src="onboarding/onboarding_form.js?v=3"></script>
 <script>
 // Deployed Apps Script web app that connects this tracker to the Google Sheet.
 const API_URL = 'https://script.google.com/macros/s/AKfycbzBokX7Gmu8Ufh-RyWnokRPdh7QlPNwbO1orfB35QI_GNDQgPBoKBe0um1ux7X1UNuwHg/exec';
@@ -1001,14 +1636,21 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzBokX7Gmu8Ufh-RyWnokRP
 const TEAM_KEY = '';
 
 const DEPTS = ['Cardiology','Dentistry','Urology','Dermatology','Orthopedics','Pediatrics','Gynecology','ENT','General Physician','Neurology','Psychiatry','Ophthalmology','Other'];
-const STATUSES = ['New','Contacted','Onboarded','Not Interested'];
+// Onboarded is set only by DigiDr, in the Sheet. Form submitted comes from the onboarding form.
+const STATUSES = ['New','Contacted','Interested','Form submitted','Onboarded','Not Interested'];
+const BD_STATUSES = ['New','Contacted','Interested','Not Interested'];
 const CLOSED_STATUSES = ['Onboarded','Not Interested'];
+const INTEREST_STAGES = ['Interested','Form submitted','Onboarded'];
+const FORM_STAGES = ['Form submitted','Onboarded'];
+const WEEKLY_TARGET = 3;
+const REPORT_EMAIL = 'info@digidr.app';
 const ABOUT_DEFAULT_WHAT = "DigiDr builds, manages and maintains a doctor's digital presence across social media, WhatsApp, chatbots and microsites — while enabling continuous patient engagement, seamless appointment management and meaningful growth insights.";
 const ABOUT_DEFAULT_WHY = "Patients have moved online: they search to find, evaluate and connect with doctors, yet many doctors remain disconnected across digital channels. DigiDr bridges this gap, helping a doctor be visible, be accessible and stay connected.";
 const ABOUT_DEFAULT_TIME = 'Onboarding takes just 10–12 minutes';
 
 // Shared data, mirrored from the Sheet. `outbox` holds changes not yet saved to it.
-let db = {doctors:[], calls:[], plan:[], pitch:{}, activity:[]};
+const emptyDb = () => ({doctors:[], calls:[], plan:[], objections:[], wins:[], insights:[], pitch:{}, activity:[]});
+let db = emptyDb();
 let outbox = [];
 let currentBD = null;
 let editingId = null;
@@ -1252,11 +1894,12 @@ function flushOutbox(){
         await api(outbox[0].action, outbox[0].data);
       }catch(e){
         if(e.auth){ setSync('err', pendingText() + ' — sign in to save'); return false; }
-        if(e instanceof ApiError && !e.retry){
+        // "Unknown action" means the Apps Script is older than this page: keep the change.
+        if(e instanceof ApiError && !e.retry && !/^Unknown action/.test(e.message)){
           // The sheet rejected this change; retrying won't help, so drop it.
           showToast('Sheet rejected a change: ' + e.message);
         } else {
-          setSync('err', pendingText() + ' — will retry');
+          setSync('err', pendingText() + ' — will retry' + (e instanceof ApiError ? ' (' + e.message + ')' : ''));
           return false;
         }
       }
@@ -1299,6 +1942,7 @@ async function refreshFromSheet(silent){
     if(outbox.length || localWrites !== writesAtStart){ refreshQueued = true; return; }
     db = {
       doctors: r.doctors || [], calls: r.calls || [], plan: r.plan || [],
+      objections: r.objections || [], wins: r.wins || [], insights: r.insights || [],
       pitch: r.pitch || {}, activity: r.activity || []
     };
     saveCache();
@@ -1318,15 +1962,37 @@ function showView(name){
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-'+name));
   const active = document.querySelector('.tab-btn.active');
-  if(active) active.scrollIntoView({block:'nearest', inline:'center'});
+  if(active){
+    active.scrollIntoView({block:'nearest', inline:'center'});
+  }
+  setMenu(false);
   renderView(name);
 }
+// Sidebar menu (phones only; the menu button is hidden on wider screens).
+function setMenu(open){
+  document.body.classList.toggle('menu-open', open);
+  document.getElementById('menuBtn').setAttribute('aria-expanded', open);
+}
+document.getElementById('menuBtn').addEventListener('click', () => {
+  setMenu(true);
+  document.querySelector('.tab-btn.active').focus();
+});
+document.getElementById('menuBackdrop').addEventListener('click', () => setMenu(false));
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && document.body.classList.contains('menu-open')){
+    setMenu(false);
+    document.getElementById('menuBtn').focus();
+  }
+});
+window.matchMedia('(min-width:701px)').addEventListener('change', () => setMenu(false));
 function renderView(name){
   if(name==='dashboard') renderDashboard();
+  if(name==='onboarding') openOnboarding();
   if(name==='doctors') renderDoctors();
   if(name==='calls') renderCalls();
   if(name==='sheet') renderSheetLog();
   if(name==='about') renderAbout();
+  if(name==='report') renderReport();
 }
 // fromSync: a background refresh shouldn't re-render a screen the user is
 // interacting with (it would close an open dropdown or date picker).
@@ -1340,6 +2006,7 @@ function renderAll(fromSync){
   if(!busy('view-calls')) renderCalls();
   renderSheetLog();
   renderAbout();
+  renderReport();
 }
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -1376,7 +2043,7 @@ async function doLogin(){
     const r = await api('login', {email, password});
     // Pending changes or cached data from a different BD must not carry over.
     const prev = lsGet('lastEmail', '');
-    if(prev && prev !== r.user.email){ outbox = []; saveOutbox(); clearData(); }
+    if(prev && prev !== r.user.email){ outbox = []; saveOutbox(); clearData(); resetOnboarding(); }
     lsSet('lastEmail', r.user.email);
     setSession(r);
     closeModal('bdModal');
@@ -1396,8 +2063,11 @@ function setSession(s){
   lsSet('session', s);
 }
 function clearData(){
-  db = {doctors:[], calls:[], plan:[], pitch:{}, activity:[]};
+  db = emptyDb();
   saveCache();
+  // Report notes belong to the BD who wrote them.
+  try{ Object.keys(localStorage).filter(k => k.indexOf('digidr_report_') === 0).forEach(k => localStorage.removeItem(k)); }catch(e){}
+  loadedReportKey = null;
 }
 // The sheet no longer accepts our token (expired, logged out elsewhere, or access removed).
 function sessionLost(){
@@ -1415,6 +2085,7 @@ function logout(){
   outbox = []; saveOutbox();
   setSession(null);
   clearData();
+  resetOnboarding();
   renderBDStrip();
   renderAll();
   setSync('err', 'Not signed in');
@@ -1432,12 +2103,27 @@ function isMine(name, email){
 function myDoctors(){ return db.doctors.filter(d => isMine(d.addedBy, d.addedByEmail)); }
 function myCalls(){ return db.calls.filter(c => isMine(c.by, c.byEmail)); }
 function myPlan(){ return db.plan.filter(n => isMine(n.by)); }
+const myLearnings = (kind) => (db[kind] || []).filter(x => isMine(x.by, x.byEmail));
 function myActivity(){ return db.activity.filter(a => isMine(a.by)); }
 function requireBD(){
   if(currentBD) return true;
   openBDModal();
   showToast('Please sign in first');
   return false;
+}
+
+// Dates a doctor reached each stage, set once. The weekly report counts these.
+// (onboardedOn is set by the Sheet when DigiDr marks the doctor Onboarded.)
+function stageDates(doc, status){
+  const p = {}, t = todayStr();
+  if(INTEREST_STAGES.includes(status) && !doc.interestedOn) p.interestedOn = t;
+  if(FORM_STAGES.includes(status) && !doc.formOn) p.formOn = t;
+  return p;
+}
+// Options for a status dropdown. A BD can't pick Onboarded or Form submitted,
+// but a doctor already at that stage shows it.
+function statusOptions(current){
+  return BD_STATUSES.includes(current) || !current ? BD_STATUSES : BD_STATUSES.concat([current]);
 }
 
 // ---------- add doctor ----------
@@ -1470,6 +2156,7 @@ function saveDoctor(){
     addedByEmail: currentBD.email,
     addedOn: todayStr()
   };
+  Object.assign(doc, stageDates(doc, doc.status));
   db.doctors.push(doc);
   enqueue('saveDoctor', doc);
 
@@ -1482,12 +2169,49 @@ function saveDoctor(){
   renderAll();
 }
 
+// ---------- doctor onboarding ----------
+// Saves the full form to the sheet's Onboarding tab, and marks the doctor "Form submitted".
+// DigiDr later confirms the onboarding in the Sheet.
+function saveOnboarding(form){
+  if(!requireBD()) return false;
+  const name = /^dr\b/i.test(form.firstName) ? form.firstName : 'Dr. ' + form.firstName;
+  const email = form.email, mobile = form.phone;
+  const existing = myDoctors().find(d =>
+    (d.email && d.email.toLowerCase() === email.toLowerCase()) ||
+    (mobile && digits(d.mobile) === digits(mobile)));
+
+  let doctorId;
+  if(existing){
+    doctorId = existing.id;
+    const patch = {dept: form.medicalSpecialty, email};
+    if(existing.status !== 'Onboarded') patch.status = 'Form submitted';
+    if(mobile) patch.mobile = mobile;
+    Object.keys(patch).forEach(k => { if((existing[k] || '') === patch[k]) delete patch[k]; });
+    if(Object.keys(patch).length) updateDoctor(doctorId, patch);
+  } else {
+    const doc = {
+      id: newId('d'), name, email, mobile,
+      dept: form.medicalSpecialty, status: 'Form submitted', followup: '', remarks: '',
+      addedBy: currentBD.name, addedByEmail: currentBD.email, addedOn: todayStr()
+    };
+    Object.assign(doc, stageDates(doc, doc.status));
+    doctorId = doc.id;
+    db.doctors.push(doc);
+    enqueue('saveDoctor', doc);
+  }
+  enqueue('onboardDoctor', Object.assign({}, form, {id: newId('o'), doctorId, name}));
+  renderAll();
+  showToast('Onboarding details saved');
+  return true;
+}
+
 // ---------- doctor updates (shared by list, edit modal and call log) ----------
 function findDoctor(id){ return db.doctors.find(d => d.id === id); }
 
 function updateDoctor(id, patch){
   const d = findDoctor(id);
   if(!d || !requireBD()) return false;
+  if(patch.status) Object.assign(patch, stageDates(d, patch.status));
   Object.assign(d, patch, {updatedBy: currentBD.name});
   enqueue('saveDoctor', Object.assign({id}, patch));
   renderAll();
@@ -1521,7 +2245,10 @@ function openEdit(id){
   validateEmail(document.getElementById('e_email'), false);
   setPhone(editMobileIti, document.getElementById('e_mobile'), d.mobile);
   setDept('e', d.dept);
-  setSelect(document.getElementById('e_status'), d.status || STATUSES[0]);
+  const eStatus = document.getElementById('e_status');
+  fillSelect(eStatus, d.status === 'Onboarded' ? ['Onboarded'] : statusOptions(d.status), d.status || STATUSES[0]);
+  eStatus.disabled = d.status === 'Onboarded';
+  eStatus.title = eStatus.disabled ? 'Onboarding is confirmed by DigiDr' : '';
   document.getElementById('e_followup').value = d.followup || '';
   document.getElementById('e_remarks').value = d.remarks || '';
   document.getElementById('editModal').classList.add('active');
@@ -1656,10 +2383,10 @@ function renderDoctors(){
         </div>
         ${d.remarks ? `<div class="doc-remarks">${escapeHtml(d.remarks)}</div>` : ''}
         <div class="doc-actions">
-          <select data-id="${id}" onchange="updateStatus(this.dataset.id, this.value)" title="Status">
-            ${STATUSES.concat(STATUSES.includes(status) ? [] : [status]).map(s => `<option ${s===status?'selected':''}>${escapeHtml(s)}</option>`).join('')}
+          <select data-id="${id}" onchange="updateStatus(this.dataset.id, this.value)" aria-label="Status"${status === 'Onboarded' ? ' disabled title="Onboarding is confirmed by DigiDr"' : ' title="Status"'}>
+            ${(status === 'Onboarded' ? ['Onboarded'] : statusOptions(status)).map(s => `<option ${s===status?'selected':''}>${escapeHtml(s)}</option>`).join('')}
           </select>
-          <input type="date" data-id="${id}" value="${escapeHtml(d.followup||'')}" onchange="setFollowup(this.dataset.id, this.value)" title="Next follow-up">
+          <input type="date" data-id="${id}" value="${escapeHtml(d.followup||'')}" onchange="setFollowup(this.dataset.id, this.value)" title="Next follow-up" aria-label="Next follow-up">
           <span class="spacer"></span>
           <button class="btn small clay" data-id="${id}" onclick="switchToCallTab(this.dataset.id)"><i class="fa-solid fa-phone"></i> Log call</button>
           <button class="btn small ghost" data-id="${id}" onclick="openEdit(this.dataset.id)">Edit</button>
@@ -1685,6 +2412,14 @@ function renderDashboard(){
   const mine = myDoctors(), notes = myPlan();
   document.getElementById('statTotal').textContent = mine.length;
   document.getElementById('statOnboarded').textContent = mine.filter(d => d.status === 'Onboarded').length;
+
+  const wk = weekStats(mondayOf(today));
+  document.getElementById('wkOnboarded').textContent = wk.onboarded;
+  document.getElementById('wkTarget').textContent = WEEKLY_TARGET;
+  document.getElementById('wkBar').style.width = Math.min(100, wk.onboarded / WEEKLY_TARGET * 100) + '%';
+  document.getElementById('wkBarWrap').setAttribute('aria-valuenow', wk.onboarded);
+  document.getElementById('wkHint').textContent =
+    `${wk.forms} onboarding form${wk.forms===1?'':'s'} submitted this week. A doctor counts towards the target once DigiDr confirms the onboarding.`;
 
   const open = mine.filter(d => !CLOSED_STATUSES.includes(d.status));
   const due = open.filter(d => d.followup && d.followup <= today).sort((a,b) => a.followup.localeCompare(b.followup));
@@ -1752,20 +2487,74 @@ function renderCalls(){
   document.getElementById('callListAll').innerHTML = byNewest.length ? byNewest.slice(0,50).map(callHtml).join('') : `<div class="empty">No calls logged yet.</div>`;
 }
 function callHtml(c){
+  const tags = [['objections','Objection'],['wins','What worked'],['insights','Insight']]
+    .filter(([k]) => (db[k] || []).some(x => x.callId === c.id)).map(([,label]) => `<span class="learn-tag">${label}</span>`).join('');
   return `<div class="call-item">
     <div class="call-top"><span>${escapeHtml(fmtDate(c.date))} · ${escapeHtml(c.by || '—')}</span><span class="outcome-tag">${escapeHtml(c.outcome)}</span></div>
     <div class="call-doc">${escapeHtml(c.docName)}</div>
     ${c.notes ? `<div style="margin-top:3px;">${escapeHtml(c.notes)}</div>` : ''}
     ${c.next ? `<div style="margin-top:3px;color:#475569;">Next action: ${escapeHtml(fmtDate(c.next))}</div>` : ''}
+    ${tags ? `<div class="learn-tags">${tags}</div>` : ''}
   </div>`;
 }
 
 // What a call outcome means for the doctor's status (null = leave as is).
 function statusAfterCall(outcome, current){
-  if(outcome === 'Onboarding completed') return 'Onboarded';
+  if(current === 'Onboarded') return null;
   if(outcome === 'Connected — not interested') return 'Not Interested';
+  if(outcome === 'Connected — interested' && !FORM_STAGES.includes(current)) return 'Interested';
   if(current === 'New' || !current) return 'Contacted';
   return null;
+}
+const isConnected = (outcome) => /^Connected/.test(outcome || '');
+
+// Learnings sections of the call form.
+function toggleLearn(id, open){
+  const panel = document.getElementById(id);
+  if(open === undefined) open = panel.hidden;
+  panel.hidden = !open;
+  const btn = document.querySelector(`.learn-toggle[aria-controls="${id}"]`);
+  btn.setAttribute('aria-expanded', open);
+  btn.querySelector('i').className = open ? 'fa-solid fa-minus' : 'fa-solid fa-plus';
+  if(open) panel.querySelector('textarea, input').focus();
+}
+function onOutcomeChange(){
+  const outcome = document.getElementById('c_outcome').value;
+  document.getElementById('c_meaningful').checked = isConnected(outcome);
+  if(outcome === 'Connected — not interested' && document.getElementById('lp_obj').hidden) toggleLearn('lp_obj', true);
+}
+function resetCallForm(){
+  ['c_notes','c_next','lo_objection','lo_reason','lo_addressed','lo_support','lw_approach','lw_interest','lw_usp','lw_helped','lw_tip','li_note']
+    .forEach(id => document.getElementById(id).value = '');
+  document.getElementById('lo_resolved').selectedIndex = 0;
+  document.getElementById('li_type').selectedIndex = 0;
+  ['lp_obj','lp_win','lp_ins'].forEach(id => {
+    document.getElementById(id).hidden = true;
+    const btn = document.querySelector(`.learn-toggle[aria-controls="${id}"]`);
+    btn.setAttribute('aria-expanded', 'false');
+    btn.querySelector('i').className = 'fa-solid fa-plus';
+  });
+  document.getElementById('c_meaningful').checked = isConnected(document.getElementById('c_outcome').value);
+}
+// What the open learnings sections hold. Returns null for a section left empty,
+// or {error} when a section has details but not its main field.
+function collectLearnings(){
+  const val = id => document.getElementById(id).value.trim();
+  const open = id => !document.getElementById(id).hidden;
+  const out = {objection: null, win: null, insight: null};
+  if(open('lp_obj')){
+    const o = {objection: val('lo_objection'), reason: val('lo_reason'), howAddressed: val('lo_addressed'), resolved: val('lo_resolved'), supportNeeded: val('lo_support')};
+    if(o.objection) out.objection = o;
+    else if(o.reason || o.howAddressed || o.supportNeeded) return {error: 'Describe the objection, or close that section', focus: 'lo_objection'};
+  }
+  if(open('lp_win')){
+    const w = {approach: val('lw_approach'), interest: val('lw_interest'), usp: val('lw_usp'), helped: val('lw_helped'), tip: val('lw_tip')};
+    if(Object.values(w).some(Boolean)) out.win = w;
+  }
+  if(open('lp_ins')){
+    if(val('li_note')) out.insight = {type: val('li_type'), note: val('li_note')};
+  }
+  return out;
 }
 
 function logCall(){
@@ -1775,6 +2564,8 @@ function logCall(){
   if(!doc){ showToast('Add a doctor first'); return; }
   const outcome = document.getElementById('c_outcome').value;
   const next = document.getElementById('c_next').value;
+  const learn = collectLearnings();
+  if(learn.error){ showToast(learn.error); document.getElementById(learn.focus).focus(); return; }
   const call = {
     id: newId('c'),
     date: todayStr(),
@@ -1783,20 +2574,192 @@ function logCall(){
     outcome,
     notes: document.getElementById('c_notes').value.trim(),
     next,
-    by: currentBD.name, byEmail: currentBD.email, byPhone: currentBD.phone
+    by: currentBD.name, byEmail: currentBD.email, byPhone: currentBD.phone,
+    meaningful: document.getElementById('c_meaningful').checked ? 'Y' : 'N'
   };
   const patch = {followup: next};
   const status = statusAfterCall(outcome, doc.status);
-  if(status && status !== doc.status) patch.status = status;
+  if(status && status !== doc.status) Object.assign(patch, {status}, stageDates(doc, status));
 
   db.calls.push(call);
   Object.assign(doc, patch, {updatedBy: currentBD.name});
-  enqueue('logCall', {call, doctor: Object.assign({id: docId}, patch)});
+  const base = {date: call.date, by: call.by, byEmail: call.byEmail, callId: call.id, docId, docName: doc.name};
+  if(learn.objection) db.objections.push(Object.assign({id: call.id + '-obj'}, base, learn.objection));
+  if(learn.win) db.wins.push(Object.assign({id: call.id + '-win'}, base, learn.win));
+  if(learn.insight) db.insights.push(Object.assign({id: call.id + '-ins'}, base, learn.insight));
+  enqueue('logCall', {call, doctor: Object.assign({id: docId}, patch), objection: learn.objection, win: learn.win, insight: learn.insight});
 
-  document.getElementById('c_notes').value = '';
-  document.getElementById('c_next').value = '';
+  resetCallForm();
   showToast(patch.status ? `Call logged · status → ${patch.status}` : 'Call logged');
   renderAll();
+}
+
+// ---------- weekly report ----------
+function mondayOf(dateStr){
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+  return ymd(d);
+}
+function addDays(dateStr, n){
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return ymd(d);
+}
+const isDay = (d) => /^\d{4}-\d{2}-\d{2}/.test(d || '');
+const inWeek = (date, start) => isDay(date) && date.slice(0,10) >= start && date.slice(0,10) <= addDays(start, 6);
+// Calls logged before the "meaningful" tick existed count when the doctor was reached.
+const isMeaningful = (c) => c.meaningful === 'Y' || (!c.meaningful && (isConnected(c.outcome) || c.outcome === 'Onboarding completed'));
+
+function weekStats(start){
+  const end = addDays(start, 6);
+  const docs = myDoctors();
+  const calls = myCalls().filter(c => inWeek(c.date, start));
+  const contacted = new Set(calls.map(c => c.docId || 'name:' + (c.docName || '').toLowerCase()));
+  docs.forEach(d => {
+    if(inWeek(d.interestedOn, start) || inWeek(d.formOn, start) ||
+       (inWeek(d.addedOn, start) && (d.status || 'New') !== 'New')) contacted.add(d.id);
+  });
+  return {
+    contacted: contacted.size,
+    meaningful: calls.filter(isMeaningful).length,
+    interested: docs.filter(d => inWeek(d.interestedOn, start)).length,
+    forms: docs.filter(d => inWeek(d.formOn, start)).length,
+    onboarded: docs.filter(d => inWeek(d.onboardedOn, start)).length,
+    pending: docs.filter(d => !CLOSED_STATUSES.includes(d.status) && d.followup && d.followup <= end).length
+  };
+}
+const STAT_ROWS = [
+  ['contacted', 'Doctors contacted', 'Doctors you called, visited or moved forward this week'],
+  ['meaningful', 'Meaningful conversations', 'Calls marked as a meaningful conversation'],
+  ['interested', 'Interested doctors', 'Doctors who became Interested this week'],
+  ['forms', 'Onboarding forms collected', 'Forms submitted from the Doctor Onboarding tab'],
+  ['onboarded', 'Successfully onboarded doctors', 'Onboardings confirmed by DigiDr this week'],
+  ['pending', 'Follow-ups pending', 'Open doctors with a follow-up date up to the end of this week']
+];
+
+let reportWeek = null, loadedReportKey = null;
+const REPORT_FIELDS = ['rp_best','rp_objections','rp_convos','rp_learning','rp_plan'];
+const reportKey = () => 'report_' + (currentBD ? currentBD.email : '') + '_' + reportWeek;
+const fmtLong = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+
+// Fellowship week number: weeks since the BD's first recorded doctor or call.
+function defaultWeekNumber(){
+  const dates = myDoctors().map(d => d.addedOn).concat(myCalls().map(c => c.date))
+    .filter(isDay).map(d => d.slice(0,10)).sort();
+  const first = mondayOf(dates[0] || todayStr());
+  const weeks = Math.round((new Date(reportWeek + 'T00:00:00') - new Date(first + 'T00:00:00')) / (7 * 864e5));
+  return Math.max(1, weeks + 1);
+}
+function loadReportDraft(){
+  const draft = lsGet(reportKey(), {});
+  REPORT_FIELDS.forEach(id => document.getElementById(id).value = draft[id] || '');
+  document.getElementById('rp_week').value = draft.weekNo || defaultWeekNumber();
+  loadedReportKey = reportKey();
+}
+function saveReportDraft(){
+  if(!currentBD || !reportWeek) return;
+  const draft = {weekNo: document.getElementById('rp_week').value};
+  REPORT_FIELDS.forEach(id => draft[id] = document.getElementById(id).value);
+  lsSet(reportKey(), draft);
+  document.getElementById('rpPreview').textContent = buildReport().body;
+}
+function moveReportWeek(dir){
+  const next = addDays(reportWeek, dir * 7);
+  if(next > mondayOf(todayStr())) return;
+  reportWeek = next;
+  renderReport();
+}
+
+function weekLearnings(){
+  const pick = (kind) => myLearnings(kind).filter(x => inWeek(x.date, reportWeek));
+  return {objections: pick('objections'), wins: pick('wins'), insights: pick('insights')};
+}
+const learnLine = {
+  wins: w => [['Approach', w.approach], ['Interest', w.interest], ['USP', w.usp], ['Helped', w.helped], ['Tip', w.tip]],
+  objections: o => [['Objection', o.objection], ['Reason', o.reason], ['Addressed', o.howAddressed], ['Resolved', o.resolved], ['Support needed', o.supportNeeded]],
+  insights: i => [[i.type || 'Insight', i.note]]
+};
+const learnText = (kind, x) => learnLine[kind](x).filter(([,v]) => v).map(([k, v]) => `${k}: ${v}`).join(' · ');
+
+function buildReport(){
+  const s = weekStats(reportWeek);
+  const L = weekLearnings();
+  const name = currentBD ? currentBD.name : '';
+  const weekNo = document.getElementById('rp_week').value || defaultWeekNumber();
+  const subject = `Weekly BD Fellowship Report – ${name} – Week ${weekNo}`;
+  const val = id => document.getElementById(id).value.trim();
+  const section = (title, id, kind) => {
+    const lines = [title.toUpperCase()];
+    if(val(id)) lines.push(val(id));
+    if(kind && L[kind].length){
+      lines.push('From the call log:');
+      L[kind].forEach(x => lines.push(`- ${x.docName || 'Doctor'}: ${learnText(kind, x)}`));
+    }
+    if(lines.length === 1) lines.push('(none)');
+    return lines.join('\n');
+  };
+  const body = [
+    subject,
+    `Week: ${fmtLong(reportWeek)} – ${fmtLong(addDays(reportWeek, 6))}`,
+    currentBD ? `Fellow: ${name} (${currentBD.email}${currentBD.phone ? ', ' + currentBD.phone : ''})` : '',
+    '',
+    'PERFORMANCE',
+    ...STAT_ROWS.map(([k, label]) => `${label}: ${s[k]}`),
+    `Weekly target (${WEEKLY_TARGET} onboarded): ${s.onboarded >= WEEKLY_TARGET ? 'met' : s.onboarded + ' of ' + WEEKLY_TARGET}`,
+    '',
+    section('Best onboarding experience and learning', 'rp_best', 'wins'), '',
+    section('Major objections encountered', 'rp_objections', 'objections'), '',
+    section('Interesting doctor conversations', 'rp_convos', 'insights'), '',
+    section('Personal learning and improvement areas', 'rp_learning'), '',
+    section("Next week's action plan", 'rp_plan')
+  ].join('\n');
+  return {subject, body};
+}
+
+function renderReport(){
+  if(!reportWeek) reportWeek = mondayOf(todayStr());
+  if(loadedReportKey !== reportKey()) loadReportDraft();
+  document.getElementById('rpWeekLabel').textContent = `${fmtDate(reportWeek)} – ${fmtDate(addDays(reportWeek, 6))} ${addDays(reportWeek, 6).slice(0,4)}`;
+  document.getElementById('rpNext').disabled = reportWeek >= mondayOf(todayStr());
+  const s = weekStats(reportWeek);
+  document.getElementById('rpStats').innerHTML = STAT_ROWS.map(([k, label, def]) =>
+    `<tr><td>${label}<span class="def">${def}</span></td><td class="num">${s[k]}</td></tr>`).join('');
+  document.getElementById('rpTarget').textContent = s.onboarded >= WEEKLY_TARGET
+    ? `Weekly target of ${WEEKLY_TARGET} onboarded doctors met.`
+    : `Weekly target: ${s.onboarded} of ${WEEKLY_TARGET} onboarded doctors.`;
+  const L = weekLearnings();
+  const list = (kind) => L[kind].length
+    ? `<div class="from-log"><div class="sub-head">From your call log this week</div>${L[kind].map(x =>
+        `<div class="learn-item"><span class="li-doc">${escapeHtml(x.docName || 'Doctor')}</span> · ${escapeHtml(learnText(kind, x))}</div>`).join('')}</div>`
+    : '';
+  document.getElementById('rpWins').innerHTML = list('wins');
+  document.getElementById('rpObjections').innerHTML = list('objections');
+  document.getElementById('rpInsights').innerHTML = list('insights');
+  document.getElementById('rpPreview').textContent = buildReport().body;
+}
+
+function reportReady(){
+  if(!requireBD()) return false;
+  const empty = ['rp_learning','rp_plan'].filter(id => !document.getElementById(id).value.trim());
+  if(empty.length) return confirm('"Personal learning" or "Next week\'s action plan" is empty. Send the report anyway?');
+  return true;
+}
+function emailReport(){
+  if(!reportReady()) return;
+  const {subject, body} = buildReport();
+  location.href = `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+async function copyReport(){
+  const {subject, body} = buildReport();
+  const text = `To: ${REPORT_EMAIL}\nSubject: ${subject}\n\n${body}`;
+  try{
+    await navigator.clipboard.writeText(text);
+  }catch(e){
+    const t = document.createElement('textarea');
+    t.value = text; document.body.appendChild(t); t.select();
+    document.execCommand('copy'); t.remove();
+  }
+  showToast('Report copied — paste it into an email to ' + REPORT_EMAIL);
 }
 
 // ---------- sheet log (Activity tab) ----------
@@ -1894,7 +2857,8 @@ function saveAbout(){
 // ---------- init ----------
 (function init(){
   document.querySelectorAll('.dept-select').forEach(s => fillSelect(s, DEPTS, DEPTS[0]));
-  document.querySelectorAll('.status-select').forEach(s => fillSelect(s, STATUSES, STATUSES[0]));
+  document.querySelectorAll('.status-select').forEach(s => fillSelect(s, BD_STATUSES, BD_STATUSES[0]));
+  document.getElementById('c_outcome').addEventListener('change', onOutcomeChange);
   document.getElementById('filterStatus').innerHTML += STATUSES.map(s => `<option>${escapeHtml(s)}</option>`).join('');
 
   docMobileIti = setupPhoneInput(document.getElementById('f_mobile'));
