@@ -26,7 +26,7 @@ Only people listed in the `Users` tab can use the tracker. Each BD sees only the
 
 ## Doctor Onboarding
 
-Submitted forms go to the `Onboarding` tab. Profile photos are saved to a Drive folder called `DigiDr onboarding photos`, private to whoever deployed the script. The page needs the `onboarding/` folder published next to `digidr-bd-tracker.html`.
+Submitted forms go to the `Onboarding` tab. Profile photos are saved to a Drive folder called `DigiDr onboarding photos`, private to whoever deployed the script. The whole tracker, including the form, is the single file `digidr-bd-tracker.html`.
 
 **Updating an existing setup:** paste the new `Code.gs`, run **setupOnboarding** once, then deploy a new version. It adds any new tabs and columns, asks for the Drive permission and adds the status dropdown. Don't run **setup** for this: it can bring back deleted form imports.
 
