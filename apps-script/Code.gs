@@ -32,7 +32,8 @@ const SCHEMA = {
   Onboarding: ['id', 'submittedAt', 'by', 'byEmail', 'doctorId', 'name', 'email', 'phone',
              'specialty', 'subSpecialty', 'gender', 'registrationCouncil', 'stateCouncil',
              'regdNo', 'registrationYear', 'yearsExperience', 'qualifications', 'fellowships',
-             'medicalInstitute', 'clinics', 'about', 'termsAccepted', 'photoUrl'],
+             'medicalInstitute', 'clinics', 'about', 'termsAccepted', 'photoUrl',
+             'pincode', 'district', 'state'],
   Objections: ['id', 'date', 'by', 'byEmail', 'callId', 'docId', 'docName',
              'objection', 'reason', 'howAddressed', 'resolved', 'supportNeeded'],
   Wins:     ['id', 'date', 'by', 'byEmail', 'callId', 'docId', 'docName',
@@ -464,7 +465,7 @@ function onboardDoctor_(d, user) {
     registrationYear: d.registrationYear, yearsExperience: d.yearsExperience,
     qualifications: list(d.qualifications),
     fellowships: (d.fellowships || []).map(f => f.fellowship + (f.country ? ' (' + f.country + ')' : '')).join('; '),
-    medicalInstitute: d.medicalInstitute,
+    medicalInstitute: d.medicalInstitute, pincode: d.pincode, district: d.district, state: d.state,
     clinics: (d.clinicLocations || []).map(c => {
       const parts = [c.clinicName, c.clinicAddress, c.districtCity, c.state, c.pincode].filter(Boolean);
       return parts.length ? parts.join(', ') + (c.isDefault ? ' [primary]' : '') : '';
@@ -485,13 +486,14 @@ function photoFolder_() {
 
 // Stores a data-URL image in Drive (private to the script owner) and returns its link.
 function savePhoto_(dataUrl, name, id) {
-  const m = /^data:(image\/(?:jpeg|png));base64,(.+)$/.exec(dataUrl || '');
+  const m = /^data:image\/([\w.+-]+);base64,(.+)$/.exec(dataUrl || '');
   if (!m) return '';
-  const fileName = name + ' - ' + id + (m[1] === 'image/png' ? '.png' : '.jpg');
+  const known = { jpeg: 'jpg', 'svg+xml': 'svg', 'x-icon': 'ico', 'vnd.microsoft.icon': 'ico' };
+  const fileName = name + ' - ' + id + '.' + (known[m[1]] || m[1].replace(/^x-/, ''));
   const folder = photoFolder_();
   const existing = folder.getFilesByName(fileName);
   if (existing.hasNext()) return existing.next().getUrl();
-  return folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], fileName)).getUrl();
+  return folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), 'image/' + m[1], fileName)).getUrl();
 }
 
 // ---------- sheet helpers ----------

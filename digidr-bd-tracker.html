@@ -677,6 +677,7 @@
   @media (max-width:640px){.fb-nav{display:none;}.fb-bar .fb-title{font-size:14px;}}
   input::placeholder,textarea::placeholder{color:#64748B;opacity:1;}
 
+  .req{color:#DC2626;font-weight:700;}
   /* ---------- stages, weekly target, call learnings, weekly report ---------- */
   .status-Interested{background:#F5F3FF;color:#6D28D9;}
   .status-Form-submitted{background:#ECFEFF;color:#0E7490;}
@@ -715,7 +716,7 @@
   .learn-item .li-doc{font-weight:700;color:#0C3B5E;}
   .report-preview{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.5;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px;max-height:420px;overflow:auto;color:#0F172A;}
 </style>
-<link rel="stylesheet" href="onboarding/onboarding_form.css?v=4">
+<link rel="stylesheet" href="onboarding/onboarding_form.css?v=6">
 </head>
 <body class="signed-out">
 
@@ -801,7 +802,7 @@
     <div class="card">
       <div class="row3">
         <div>
-          <label for="f_name">Doctor's name *</label>
+          <label for="f_name">Doctor's name <span class="req">*</span></label>
           <input id="f_name" placeholder="Dr. Ananya Rao">
         </div>
         <div>
@@ -846,6 +847,7 @@
     <div class="ob" id="obRoot">
       <div id="onboardingFormContent">
           <form id="onboardingForm" onsubmit="handleOnboardingSubmit(event)" novalidate>
+            <p class="req-note"><span class="req">*</span> Required</p>
 
             <!-- ============= PERSONAL DETAILS ============= -->
             <div class="section-block">
@@ -862,11 +864,11 @@
                   <span class="avatar-camera-btn" aria-hidden="true">
                     <i class="fa-solid fa-camera"></i>
                   </span>
-                  <input type="file" id="profilePhotoInput" accept="image/*" hidden>
+                  <input type="file" id="profilePhotoInput" accept="image/*,.heic,.heif,.tif,.tiff,.avif" hidden>
                 </label>
                 <div class="photo-upload-text">
                   <p class="photo-upload-title">Upload Profile Photo</p>
-                  <p class="photo-upload-desc"><span class="photo-upload-hint">A clear headshot builds trust.<br></span>Use portrait orientation.</p>
+                  <p class="photo-upload-desc"><span class="photo-upload-hint">A clear headshot builds trust.<br></span>Use portrait orientation. Max 5 MB.</p>
                   <p class="photo-upload-desc field-error-msg" id="photoError" style="display:none;"></p>
                 </div>
               </div>
@@ -879,24 +881,24 @@
                   </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group required">
                   <div class="input-wrapper">
-                    <input type="text" id="firstName" class="form-input has-icon" placeholder="Full Name *" aria-label="Full Name">
+                    <input type="text" id="firstName" aria-required="true" class="form-input has-icon" placeholder="Full Name" aria-label="Full Name">
                     <i class="fa-solid fa-user field-icon"></i>
                   </div>
                   <span class="field-error-msg">Full name is required.</span>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group required">
                   <div class="input-wrapper">
-                    <input type="email" id="email" class="form-input has-icon" placeholder="Email Address *" aria-label="Email Address">
+                    <input type="email" id="email" aria-required="true" class="form-input has-icon" placeholder="Email Address" aria-label="Email Address">
                     <i class="fa-solid fa-envelope field-icon"></i>
                   </div>
                   <span class="field-error-msg">Enter a valid email address.</span>
                 </div>
 
-                <div class="form-group">
-                  <input type="tel" id="phone" class="form-input" placeholder="Phone Number *" aria-label="Phone Number">
+                <div class="form-group required">
+                  <input type="tel" id="phone" aria-required="true" class="form-input" placeholder="Phone Number" aria-label="Phone Number">
                   <span class="field-error-msg">Enter a valid phone number.</span>
                 </div>
               </div>
@@ -947,7 +949,7 @@
               <div class="form-row form-row-3 personal-row-3">
                 <div class="form-group">
                   <div class="input-wrapper">
-                    <input type="text" id="mciRegdNo" class="form-input has-icon" placeholder="Regd. No. *" aria-label="Registration number">
+                    <input type="text" id="mciRegdNo" class="form-input has-icon" placeholder="Regd. No." aria-label="Registration number">
                     <i class="fa-solid fa-hashtag field-icon"></i>
                   </div>
                   <span class="field-error-msg">Registration number is required.</span>
@@ -960,7 +962,7 @@
                     <div class="custom-select-trigger" id="registrationYearTrigger" onclick="openDropdownModal('registrationYear')">
                       <span class="trigger-content">
                         <i class="fa-solid fa-calendar-check field-icon-inline"></i>
-                        <span class="placeholder-text" id="registrationYearText">Regd. Year *</span>
+                        <span class="placeholder-text" id="registrationYearText">Regd. Year</span>
                       </span>
                       <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
                     </div>
@@ -978,6 +980,32 @@
                   </div>
                 </div>
               </div>
+
+              <div class="form-row form-row-3 personal-row-3">
+                <div class="form-group">
+                  <div class="input-wrapper">
+                    <input type="text" id="pincode-99" class="form-input has-icon" placeholder="Pincode" aria-label="Pincode" inputmode="numeric" maxlength="6">
+                    <i class="fa-solid fa-location-dot field-icon"></i>
+                  </div>
+                  <span class="field-error-msg">Enter a valid 6-digit pincode.</span>
+                </div>
+                <div class="form-group">
+                  <div class="input-wrapper">
+                    <input type="text" id="districtCity-99" class="form-input has-icon" placeholder="District" aria-label="District">
+                    <i class="fa-solid fa-city field-icon"></i>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <input type="hidden" id="state-99">
+                  <div class="custom-select-trigger" id="state-99Trigger" onclick="openDropdownModal('state-99')">
+                    <span class="trigger-content">
+                      <i class="fa-solid fa-map-location-dot field-icon-inline"></i>
+                      <span class="placeholder-text" id="state-99Text">State</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- ============= MEDICAL CREDENTIALS ============= -->
@@ -988,12 +1016,12 @@
               <hr class="section-divider">
 
               <div class="form-row form-row-2">
-                <div class="form-group">
+                <div class="form-group required req-select">
                   <input type="hidden" id="medicalSpecialty">
                   <div class="custom-select-trigger" id="medicalSpecialtyTrigger" onclick="openDropdownModal('medicalSpecialty')">
                     <span class="trigger-content">
                       <i class="fa-solid fa-bookmark field-icon-inline"></i>
-                      <span class="placeholder-text" id="medicalSpecialtyText">Medical Specialty *</span>
+                      <span class="placeholder-text" id="medicalSpecialtyText">Medical Specialty</span>
                     </span>
                     <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
                   </div>
@@ -1173,7 +1201,7 @@
               <input type="checkbox" id="agreeTerms">
               <label class="checkbox-label" for="agreeTerms">
                 The doctor has checked these details, agrees to the <a href="#" onclick="openLegalModal('terms'); return false;">Terms of Service</a> and
-                <a href="#" onclick="openLegalModal('privacy'); return false;">Privacy Policy</a>, and consents to DigiDr using them for onboarding *
+                <a href="#" onclick="openLegalModal('privacy'); return false;">Privacy Policy</a>, and consents to DigiDr using them for onboarding <span class="req">*</span>
               </label>
             </div>
             <p class="ob-missing" id="obMissing" aria-live="polite"></p>
@@ -1187,6 +1215,16 @@
       </div>
 
       <!-- Success Message Container -->
+        <div id="onboardingProgressContent" class="success-container" role="status" aria-live="polite">
+          <div class="upload-spinner" id="obSpinner" aria-hidden="true"></div>
+          <h3 class="success-title" id="obProgressTitle"></h3>
+          <p class="success-desc" id="obProgressDesc"></p>
+          <div class="pending-actions" id="obPendingActions" hidden>
+            <button type="button" class="visit-btn" onclick="retryUpload()"><span>Try again</span></button>
+            <button type="button" class="visit-btn" onclick="anotherOnboarding()"><span>Onboard another doctor</span></button>
+          </div>
+        </div>
+
         <div id="onboardingSuccessContent" class="success-container">
           <div class="success-icon">
             <i class="fa-solid fa-check"></i>
@@ -1260,7 +1298,7 @@
       </div>
       <div class="learn-panel" id="lp_obj" hidden>
         <div class="learn-title">Objection</div>
-        <label for="lo_objection">Objection raised *</label>
+        <label for="lo_objection">Objection raised <span class="req">*</span></label>
         <textarea id="lo_objection" placeholder="e.g. Already uses another app for appointments"></textarea>
         <div class="row2">
           <div><label for="lo_reason">Reason behind the hesitation</label><input id="lo_reason"></div>
@@ -1289,7 +1327,7 @@
           <option>Unexpected feedback</option>
           <option>Partnership opportunity</option>
         </select>
-        <label for="li_note">What the doctor said *</label>
+        <label for="li_note">What the doctor said <span class="req">*</span></label>
         <textarea id="li_note"></textarea>
       </div>
 
@@ -1498,7 +1536,7 @@
     <h3>Edit doctor</h3>
     <div class="row2">
       <div>
-        <label for="e_name">Doctor's name *</label>
+        <label for="e_name">Doctor's name <span class="req">*</span></label>
         <input id="e_name">
       </div>
       <div>
@@ -1628,10 +1666,11 @@
 
 <!-- International Phone Input JS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js"></script>
-<script src="onboarding/onboarding_form.js?v=3"></script>
+<script src="onboarding/medical_colleges.js?v=1"></script>
+<script src="onboarding/onboarding_form.js?v=9"></script>
 <script>
 // Deployed Apps Script web app that connects this tracker to the Google Sheet.
-const API_URL = 'https://script.google.com/macros/s/AKfycbzBokX7Gmu8Ufh-RyWnokRPdh7QlPNwbO1orfB35QI_GNDQgPBoKBe0um1ux7X1UNuwHg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycby6RjT3x0pv127OukRqTK-SHZUaz3HQPPgouZS9_Oo3qR6Y6DWyz5K_exnsA1KOsDq1tA/exec';
 // Only needed if TEAM_KEY is set in apps-script/Code.gs; must match it.
 const TEAM_KEY = '';
 
@@ -1898,14 +1937,18 @@ function flushOutbox(){
         if(e instanceof ApiError && !e.retry && !/^Unknown action/.test(e.message)){
           // The sheet rejected this change; retrying won't help, so drop it.
           showToast('Sheet rejected a change: ' + e.message);
+          rejectedChanges.add(outbox[0].data.id);
         } else {
           setSync('err', pendingText() + ' — will retry' + (e instanceof ApiError ? ' (' + e.message + ')' : ''));
           return false;
         }
       }
-      outbox.shift();
+      const done = outbox.shift();
       saveOutbox();
       sent++;
+      if(done && done.action === 'onboardDoctor' && !rejectedChanges.has(done.data.id)){
+        window.dispatchEvent(new CustomEvent('onboarding-sent', {detail: done.data.id}));
+      }
     }
     if(sent) setSync('ok', 'Saved to sheet · ' + timeNow());
     return true;
@@ -2199,11 +2242,21 @@ function saveOnboarding(form){
     db.doctors.push(doc);
     enqueue('saveDoctor', doc);
   }
-  enqueue('onboardDoctor', Object.assign({}, form, {id: newId('o'), doctorId, name}));
+  const id = newId('o');
+  enqueue('onboardDoctor', Object.assign({}, form, {id, doctorId, name}));
   renderAll();
-  showToast('Onboarding details saved');
-  return true;
+  return {id};
 }
+// 'saved' once the sheet has it, 'rejected' if it refused, 'pending' if it couldn't be sent.
+const rejectedChanges = new Set();
+async function waitForUpload(id){
+  for(;;){
+    const ok = await flushOutbox();
+    if(!outbox.some(i => i.data.id === id)) return rejectedChanges.has(id) ? 'rejected' : 'saved';
+    if(!ok) return 'pending';
+  }
+}
+function isUploadKept(id){ return lsGet('outbox', []).some(i => i.data.id === id); }
 
 // ---------- doctor updates (shared by list, edit modal and call log) ----------
 function findDoctor(id){ return db.doctors.find(d => d.id === id); }

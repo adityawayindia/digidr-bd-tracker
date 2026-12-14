@@ -10,6 +10,18 @@ const interactedFields = new Set();
 
 const DRAFT_STORAGE_KEY = 'digidr_onboarding_draft';
 const PHOTO_STORAGE_KEY = 'digidr_onboarding_photo';
+const MAX_PHOTO_MB = 5;
+// The doctor's own Pincode / District / State under Personal Details. They reuse the
+// clinic fields' pincode lookup and checks, under an index no clinic block can have.
+const HOME = 99;
+// Some types (e.g. iPhone HEIC on Windows) reach the page without a MIME type.
+const PHOTO_TYPES_BY_EXT = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp',
+  bmp: 'image/bmp', svg: 'image/svg+xml', avif: 'image/avif', heic: 'image/heic', heif: 'image/heif',
+  tif: 'image/tiff', tiff: 'image/tiff', ico: 'image/x-icon'
+};
+let photoData = '';        // the chosen photo, as a data URL
+let pendingUploadId = null; // a submission waiting to reach the sheet
 
 function initForm() {
 
@@ -99,27 +111,38 @@ function initForm() {
 
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      photoError.textContent = 'Please upload an image file.';
+    const fail = message => {
+      photoError.textContent = message;
       photoError.style.display = 'block';
-      this.value = '';
-      return;
+      photoInput.value = '';
+    };
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const type = file.type.startsWith('image/') ? file.type : PHOTO_TYPES_BY_EXT[ext];
+    if (!type) return fail('Please choose an image file.');
+    if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
+      const mb = (Math.ceil(file.size / 1024 / 102.4) / 10).toFixed(1);
+      return fail('This image is ' + mb + ' MB. Please choose one under ' + MAX_PHOTO_MB + ' MB.');
     }
 
+    const use = dataUrl => {
+      applyProfilePhoto(dataUrl);
+      persistProfilePhoto(dataUrl);
+      persistDraft();
+    };
     const img = new Image();
     const objectUrl = URL.createObjectURL(file);
     img.onload = function () {
       const dataUrl = compressImageForStorage(img);
       URL.revokeObjectURL(objectUrl);
-      applyProfilePhoto(dataUrl);
-      persistProfilePhoto(dataUrl);
-      persistDraft();
+      use(dataUrl);
     };
+    // The browser can't draw this type (HEIC, TIFF...): upload the file as it is.
     img.onerror = function () {
       URL.revokeObjectURL(objectUrl);
-      photoError.textContent = 'Could not read that image. Please try another file.';
-      photoError.style.display = 'block';
-      photoInput.value = '';
+      const reader = new FileReader();
+      reader.onload = () => use('data:' + type + ';base64,' + String(reader.result).split(',')[1]);
+      reader.onerror = () => fail('Could not read that image. Please try another file.');
+      reader.readAsDataURL(file);
     };
     img.src = objectUrl;
   });
@@ -158,6 +181,9 @@ function initForm() {
   addFellowship();
   isRestoringDraft = false;
 
+  DROPDOWN_CONFIG['state-' + HOME] = DROPDOWN_CONFIG.state;
+  wireLocationFieldEvents(HOME);
+
   document.getElementById('agreeTerms').addEventListener('change', validateForm);
 
   // Set up the About Section rich text editor before any draft is
@@ -195,6 +221,7 @@ function initPopups() {
     closePhotoModal();
     document.getElementById('avatarPreview').innerHTML = '<i class="fa-solid fa-user"></i>';
     document.getElementById('profilePhotoInput').value = '';
+    photoData = '';
     try {
       localStorage.removeItem(PHOTO_STORAGE_KEY);
     } catch (err) {
@@ -211,16 +238,49 @@ const formRoot = document.getElementById('obRoot');
 const blankForm = formRoot.innerHTML;
 let formStarted = false;
 
+/* The hint inside a required text box, with its red star right after the words */
+function placeRequiredHint(input) {
+  let hint = input.parentNode.querySelector('.req-ph');
+  if (!hint) {
+    hint = document.createElement('span');
+    hint.className = 'req-ph';
+    hint.setAttribute('aria-hidden', 'true');
+    hint.textContent = input.placeholder.replace(/\s*\*$/, '');
+    hint.appendChild(document.createElement('b')).textContent = '*';
+    input.parentNode.appendChild(hint);
+  }
+  const style = getComputedStyle(input);
+  hint.style.left = (input.offsetLeft + parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth)) + 'px';
+  hint.style.top = (input.offsetTop + input.offsetHeight / 2) + 'px';
+  hint.style.fontSize = style.fontSize;
+}
+
+function placeRequiredHints() {
+  formRoot.querySelectorAll('input.form-input[placeholder]').forEach(input => {
+    const group = input.closest('.form-group');
+    if (group && group.classList.contains('required') && input.offsetWidth) placeRequiredHint(input);
+  });
+}
+window.addEventListener('resize', placeRequiredHints);
+
 /* Built on first visit, so the form can measure itself while visible */
 function openOnboarding() {
-  if (formStarted) return;
+  if (formStarted) {
+    placeRequiredHints(); // the window may have changed size while on another tab
+    return;
+  }
   formStarted = true;
   initForm();
+  placeRequiredHints();
+  // the phone box moves its text when the country code changes width
+  document.getElementById('phone').addEventListener('countrychange', placeRequiredHints);
 }
 
 /* Back to a blank form, with nothing kept from the previous doctor or BD */
 function resetOnboarding() {
   clearPersistedDraft();
+  photoData = '';
+  pendingUploadId = null;
   if (!formStarted) return;
   closeDropdownModal();
   if (phoneInput && phoneInput.destroy) phoneInput.destroy();
@@ -645,14 +705,7 @@ const DROPDOWN_CONFIG = {
   medicalInstitute: {
     title: 'Select Medical Institute',
     icon: 'fa-building-columns',
-    options: [
-      'AIIMS Delhi', 'CMC Vellore', 'KEM Hospital Mumbai', 'JIPMER',
-      'Grant Medical College', 'Maulana Azad Medical College',
-      'All India Institute of Medical Sciences, New Delhi',
-      'Postgraduate Institute of Medical Education and Research, Chandigarh',
-      'Jawaharlal Institute of Postgraduate Medical Education and Research, Puducherry',
-      'Sanjay Gandhi Postgraduate Institute of Medical Sciences, Lucknow'
-    ],
+    options: window.MEDICAL_COLLEGES || [],
     allowCustom: true,
     smartLabel: true,
     enterPicksMatch: true,
@@ -1017,7 +1070,10 @@ function collectDraft() {
     medicalInstitute: document.getElementById('medicalInstitute').value,
     clinicLocations: collectClinicLocations(),
     aboutSection: document.getElementById('aboutSection').value,
-    agreeTerms: document.getElementById('agreeTerms').checked
+    agreeTerms: document.getElementById('agreeTerms').checked,
+    homePincode: document.getElementById('pincode-' + HOME).value,
+    homeDistrict: document.getElementById('districtCity-' + HOME).value,
+    homeState: document.getElementById('state-' + HOME).value
   };
 }
 
@@ -1047,7 +1103,7 @@ function persistProfilePhoto(dataUrl) {
     console.warn('Could not save profile photo:', err);
     const photoError = document.getElementById('photoError');
     if (photoError) {
-      photoError.textContent = 'Photo could not be saved locally. It may be too large.';
+      photoError.textContent = 'This photo is too large to keep after a page refresh. Submit without reloading.';
       photoError.style.display = 'block';
     }
   }
@@ -1060,6 +1116,7 @@ function hasProfilePhoto() {
 function applyProfilePhoto(dataUrl) {
   const avatarPreview = document.getElementById('avatarPreview');
   if (!avatarPreview || !dataUrl) return;
+  photoData = dataUrl;
   avatarPreview.innerHTML = '';
   avatarPreview.classList.remove('error');
   const photoError = document.getElementById('photoError');
@@ -1068,6 +1125,13 @@ function applyProfilePhoto(dataUrl) {
     photoError.textContent = '';
   }
   const img = document.createElement('img');
+  img.onerror = () => {
+    avatarPreview.innerHTML = '<i class="fa-solid fa-file-image"></i>';
+    if (photoError) {
+      photoError.textContent = 'Preview not available for this type. The photo will still be uploaded.';
+      photoError.style.display = 'block';
+    }
+  };
   img.src = dataUrl;
   img.alt = 'Profile preview';
   avatarPreview.appendChild(img);
@@ -1084,7 +1148,10 @@ function compressImageForStorage(img) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#FFFFFF'; // JPEG has no transparency
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(img, 0, 0, width, height);
 
   let quality = 0.85;
   let dataUrl = canvas.toDataURL('image/jpeg', quality);
@@ -1240,9 +1307,6 @@ function refreshLocationHeaders() {
     if (!header) return;
     header.innerHTML = multiple ? generateLocationHeaderHtml(i, pos) : '';
     header.style.display = multiple ? '' : 'none';
-    // Only the primary clinic's pincode is required.
-    const pin = document.getElementById('pincode-' + i);
-    if (pin) pin.placeholder = i === defaultLocationIndex ? 'Pincode *' : 'Pincode';
   });
 
   const addBtn = document.getElementById('addLocationBtn');
@@ -1252,6 +1316,7 @@ function refreshLocationHeaders() {
 function wireLocationFieldEvents(i) {
   ['clinicName-' + i, 'clinicAddress-' + i, 'districtCity-' + i].forEach(id => {
     const el = document.getElementById(id);
+    if (!el) return;
     el.addEventListener('input', () => { markFieldInteracted(id); validateField(id); });
     el.addEventListener('blur', () => { markFieldInteracted(id); validateField(id); });
   });
@@ -1330,7 +1395,6 @@ function removeClinicLocation(i) {
 function setDefaultLocation(i) {
   defaultLocationIndex = i;
   refreshLocationHeaders();
-  locationIndices.forEach(j => validateField('pincode-' + j));
   persistDraft();
 }
 
@@ -1387,7 +1451,7 @@ function renderPincodeLookup(i) {
 
   if (cityField) {
     if (loading) cityField.value = '';
-    cityField.placeholder = loading ? 'Fetching...' : 'City / District';
+    cityField.placeholder = loading ? 'Fetching...' : (i === HOME ? 'District' : 'City / District');
   }
   if (stateText) {
     if (loading) {
@@ -1396,7 +1460,7 @@ function renderPincodeLookup(i) {
       stateText.classList.remove('selected-text');
       document.getElementById('state-' + i).value = '';
     } else if (stateText.textContent === 'Fetching...') {
-      stateText.textContent = 'Select State';
+      stateText.textContent = i === HOME ? 'State' : 'Select State';
     }
   }
 
@@ -1470,6 +1534,10 @@ function restoreOnboardingDraft() {
       textIds.forEach(id => {
         if (typeof draft[id] === 'string') document.getElementById(id).value = draft[id];
       });
+
+      document.getElementById('pincode-' + HOME).value = draft.homePincode || '';
+      document.getElementById('districtCity-' + HOME).value = draft.homeDistrict || '';
+      if (draft.homeState) applySingleSelect('state-' + HOME, draft.homeState);
 
       // About Section holds HTML, so it goes through the editor
       // (which sanitizes it) rather than straight into the textarea.
@@ -2417,7 +2485,7 @@ function selectDropdownOption(value, label) {
    ------------------------------------------------------- */
 const REQUIRED_FIELDS = [
   'firstName', 'email', 'phone', 'gender', 'registrationCouncil', 'stateCouncil', 'mciRegdNo',
-  'medicalSpecialty', 'qualifications', 'registrationYear'
+  'medicalSpecialty', 'qualifications', 'registrationYear', 'pincode-' + HOME
 ];
 
 
@@ -2427,16 +2495,11 @@ function getFieldError(id) {
   const value = el.value.trim();
 
   switch (baseFieldName(id)) {
-    // Required, as the BD work packet asks: name, email, phone, specialty,
-    // registration number and year, and the primary clinic's pincode (plus the
-    // consent tick, checked in validateForm). Other fields are only checked for
+    // Required: name, email, phone and specialty (plus the consent tick,
+    // checked in validateForm). Other fields are only checked for
     // a sensible format when something has been entered.
     case 'medicalSpecialty':
       if (!value) return 'This field is required.';
-      break;
-
-    case 'registrationYear':
-      if (!value) return 'Registration year is required.';
       break;
 
     case 'firstName':
@@ -2458,13 +2521,12 @@ function getFieldError(id) {
       break;
 
     case 'mciRegdNo':
-      if (!value) return 'Registration number is required.';
-      if (value.length < 3) return 'Enter a valid registration number.';
+      if (value && value.length < 3) return 'Enter a valid registration number.';
       break;
 
 
     case 'pincode': {
-      if (!value) return locationIndexOf(id) === defaultLocationIndex ? 'Pincode is required.' : '';
+      if (!value) return '';
       if (!/^\d{6}$/.test(value)) return 'Enter a valid 6-digit pincode.';
       const idx = locationIndexOf(id);
       const lookup = idx !== null ? pincodeLookups[idx] : null;
@@ -2527,7 +2589,7 @@ function clearFieldError(id) {
    ------------------------------------------------------- */
 const REQUIRED_LABELS = {
   firstName: 'full name', email: 'email', phone: 'phone number', medicalSpecialty: 'medical specialty',
-  mciRegdNo: 'registration number', registrationYear: 'registration year', pincode: 'pincode',
+  mciRegdNo: 'a valid registration number', pincode: 'a valid pincode',
   aboutSection: 'about section (at least 20 characters)'
 };
 
@@ -2606,6 +2668,9 @@ function handleOnboardingSubmit(event) {
         return { country: country ? country.label : '', fellowship: f.fellowship };
       }),
     medicalInstitute: document.getElementById('medicalInstitute').value.trim(),
+    pincode: document.getElementById('pincode-' + HOME).value.trim(),
+    district: document.getElementById('districtCity-' + HOME).value.trim(),
+    state: document.getElementById('state-' + HOME).value,
     clinicLocations: collectClinicLocations().map(loc => ({
       locationNumber: loc.locationNumber,
       clinicName: loc.clinicName.trim(),
@@ -2622,7 +2687,7 @@ function handleOnboardingSubmit(event) {
     // Sanitized once more here so nothing unsafe can ever leave the form.
     aboutSection: sanitizeRteHtml(document.getElementById('aboutSection').value.trim()),
     aboutSectionText: getRtePlainText(document.getElementById('aboutSection').value),
-    profilePhoto: localStorage.getItem(PHOTO_STORAGE_KEY) || ''
+    profilePhoto: photoData
   };
 
   sendToTracker(formData);
@@ -2636,15 +2701,71 @@ function phoneValue() {
     : '+' + phoneInput.getSelectedCountryData().dialCode + typed;
 }
 
-/* The tracker does the saving. The draft is kept unless it accepts the details. */
+/* The tracker does the saving. "Success" is shown only once the sheet has it. */
 function sendToTracker(formData) {
-  if (!window.saveOnboarding(formData)) return;
+  // Free the draft copy of the photo first: the upload queue needs that space.
+  try { localStorage.removeItem(PHOTO_STORAGE_KEY); } catch (err) { /* ignore */ }
+  const sent = window.saveOnboarding(formData);
+  if (!sent) {
+    if (formData.profilePhoto) persistProfilePhoto(formData.profilePhoto);
+    return;
+  }
   formSubmitted = true;
   clearPersistedDraft();
   document.getElementById('onboardingFormContent').style.display = 'none';
+  trackUpload(sent.id, !!formData.profilePhoto);
+}
+
+function showUploadState(title, desc, waiting) {
+  document.getElementById('obProgressTitle').textContent = title;
+  document.getElementById('obProgressDesc').textContent = desc;
+  document.getElementById('obSpinner').hidden = !waiting;
+  document.getElementById('obPendingActions').hidden = waiting;
+  document.getElementById('onboardingProgressContent').style.display = 'block';
+  document.getElementById('view-onboarding').scrollIntoView();
+}
+
+function showUploadSuccess() {
+  pendingUploadId = null;
+  document.getElementById('onboardingProgressContent').style.display = 'none';
   document.getElementById('onboardingSuccessContent').style.display = 'block';
   document.getElementById('view-onboarding').scrollIntoView();
 }
+
+async function trackUpload(id, hasPhoto) {
+  const screen = document.getElementById('onboardingProgressContent');
+  pendingUploadId = id;
+  showUploadState(hasPhoto ? 'Uploading image and processing the profile\u2026' : 'Processing the profile\u2026',
+    'Please keep this page open. This can take a few seconds.', true);
+  const result = await window.waitForUpload(id);
+  if (!screen.isConnected || pendingUploadId !== id) return; // reset, or already finished
+
+  if (result === 'saved') return showUploadSuccess();
+  if (result === 'rejected') {
+    // Back to the filled-in form so it can be corrected and sent again.
+    pendingUploadId = null;
+    formSubmitted = false;
+    screen.style.display = 'none';
+    document.getElementById('onboardingFormContent').style.display = '';
+    persistDraft();
+    if (photoData) persistProfilePhoto(photoData);
+    return;
+  }
+  showUploadState('Not uploaded yet',
+    window.isUploadKept(id)
+      ? 'The details are saved on this device and will upload automatically. Check your connection and the message next to Sync.'
+      : 'The details could not be saved on this device. Keep this page open and try again.',
+    false);
+}
+
+function retryUpload() {
+  if (pendingUploadId) trackUpload(pendingUploadId, !!photoData);
+}
+
+// An automatic retry finished the upload while "Not uploaded yet" was showing.
+window.addEventListener('onboarding-sent', e => {
+  if (e.detail === pendingUploadId) showUploadSuccess();
+});
 
 /* =========================================================
    RICH TEXT EDITOR (About Section)
@@ -3015,6 +3136,7 @@ initPopups();
 
 /* Only what the page's buttons and the tracker call is global */
 Object.assign(window, {
+  retryUpload,
   addClinicLocation,
   addFellowship,
   anotherOnboarding,

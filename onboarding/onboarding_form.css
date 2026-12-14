@@ -2293,3 +2293,21 @@
 /* What is still needed before the form can be submitted. */
 .ob .ob-missing { margin: 12px 0 0; font-size: 14px; color: #475569; text-align: center; }
 .ob .ob-missing:empty { display: none; }
+
+/* Required fields: a red star inside the field. */
+.ob .req-note { margin: 0 0 10px; font-size: 13px; color: #475569; }
+.ob .form-group.required .placeholder-text::after { content: "*"; margin-left: 3px; color: #DC2626; font-weight: 700; }
+/* Text boxes: a placeholder can't be two colours, so the hint is drawn over the box. */
+.ob .req-ph { display: none; position: absolute; transform: translateY(-50%); pointer-events: none; white-space: nowrap; color: #475569; }
+.ob .req-ph b { margin-left: 3px; color: #DC2626; }
+.ob .form-group.required .form-input::placeholder { color: transparent; }
+.ob .form-group.required .form-input:placeholder-shown ~ .req-ph { display: block; }
+
+/* Waiting for the sheet to accept a submission. */
+.ob .upload-spinner {
+  width: 54px; height: 54px; margin: 0 auto 18px; border-radius: 50%;
+  border: 5px solid #DBEAFE; border-top-color: #0E65D7; animation: ob-spin 0.9s linear infinite;
+}
+.ob .upload-spinner[hidden], .ob .pending-actions[hidden] { display: none; }
+.ob .pending-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+@keyframes ob-spin { to { transform: rotate(360deg); } }
